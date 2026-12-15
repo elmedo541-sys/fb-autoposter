@@ -1,0 +1,73 @@
+name: Auto post to Facebook Page
+
+on:
+  schedule:
+    # Times are UTC. 01:00 UTC = 9:00 AM Philippine time. Add more lines for more posts per day,
+    # e.g. "0 11 * * *" = 7:00 PM PH time.
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      format:
+        description: "Format (leave empty for the daily rotation)"
+        required: false
+        type: choice
+        options: ["", "reel", "image", "text"]
+      dry_run:
+        description: "Dry run: make the post but do not publish it"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # lets the job save history.json so ideas are not repeated
+
+concurrency:
+  group: autopost
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - run: pip install -r requirements.txt
+
+      - name: Make and publish today's post
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.format }}" ]; then ARGS="$ARGS --format ${{ inputs.format }}"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          python -m autoposter $ARGS
+
+      - name: Keep a copy of what was made (7 days)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: post-${{ github.run_number }}
+          path: output/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Save history
+        if: success()
+        run: |
+          git config user.name "autoposter-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          git diff --cached --quiet || (git commit -m "Posted $(date -u +%F)" && git push)
