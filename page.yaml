@@ -1,0 +1,47 @@
+# ================================================================
+#  Settings sa imong Page. Usba ra ni, dayon i-save. (Edit freely.)
+# ================================================================
+
+page_name: "Kwentong Pera at Negosyo"
+
+# Unsa ang Page? (What the Page is about)
+topic: "money tips, pag-iipon, maliit na negosyo, at inspirasyong kwento para sa ordinaryong Pilipino"
+
+# Pinulongan sa post: "Tagalog", "Bisaya (Cebuano)", "English", "Taglish"...
+language: "Tagalog (natural Taglish is okay)"
+
+tone: "magaan, parang kaibigan na nagkukuwento, praktikal, may konting humor, hindi nagyayabang"
+audience: "Pilipinong empleyado, OFW, estudyante at maliit na negosyante na gustong mag-ipon at kumita"
+
+# Mga klase sa post nga maayo para sa Page
+content_ideas:
+  - "praktikal na tip sa pag-iipon gamit ang totoong halimbawa sa piso (sweldo, bigas, pamasahe)"
+  - "maikling kwento ng ordinaryong tao na nakaipon o nagtayo ng maliit na negosyo (malinaw na kathang-isip o halimbawa lang)"
+  - "negosyo ideas na mababa ang puhunan, may tantiyang puhunan at mga panganib"
+  - "karaniwang pagkakamali sa pera at paano iwasan"
+  - "inspirasyon at motivation tungkol sa sipag, disiplina at pamilya"
+  - "simpleng paliwanag ng SSS, Pag-IBIG, emergency fund, utang at interes"
+
+# Ayaw ni isulti (never write about)
+avoid:
+  - "investment scams, crypto get-rich-quick, networking/MLM recruiting"
+  - "pangakong garantisadong kita o yaman"
+  - "pulitika"
+
+call_to_action: "I-follow ang page para sa bagong kwento araw-araw"
+max_hashtags: 5
+
+# Rotation kada adlaw: image -> reel -> text -> image ...
+# (Daily rotation. Use only: image, reel, text)
+formats: [reel, image, reel, text]
+
+# Reels
+reel_slides: 5
+seconds_per_slide: 4.5
+
+# Kolor: [background 1, background 2, accent]  (from your cover photo)
+colors: ["#1F2A44", "#0F4C81", "#FFC93C"]
+
+# Optional: specific subjects to go through one by one, e.g. for a legends Page:
+# story_list: ["Maria Makiling", "Alamat ng Pinya", "Bakunawa", "Tikbalang"]
+story_list: []

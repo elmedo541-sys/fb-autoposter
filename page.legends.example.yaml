@@ -1,0 +1,30 @@
+# Example settings for a Filipino legends Page. Copy over page.yaml to use it.
+page_name: "Filipino Legend Stories"
+topic: "mga alamat, mitolohiya at kwentong-bayan ng Pilipinas"
+language: "Bisaya (Cebuano)"
+tone: "misteryoso, parang lola nga nagsugilon sa gabii, pero klaro ug sayon sabton"
+audience: "Pilipino nga ganahan sa kwentong-bayan ug misteryo"
+content_ideas:
+  - "pagsugilon sa usa ka tinuod nga alamat sa Pilipinas, sugod sa hook"
+  - "mga nilalang sa mitolohiya: aswang, tikbalang, diwata, kapre, bakunawa"
+  - "unsay leksyon sa alamat"
+avoid: ["sobra ka gory nga detalye", "pulitika"]
+call_to_action: "I-follow para sa sunod nga sugilanon"
+max_hashtags: 5
+formats: [reel, image, reel, text]
+reel_slides: 6
+seconds_per_slide: 5
+colors: ["#0B1320", "#2B1B3D", "#E9B44C"]
+story_list:
+  - "Maria Makiling"
+  - "Alamat ng Pinya"
+  - "Bakunawa (ang bitin nga mikaon sa bulan)"
+  - "Tikbalang"
+  - "Maria Cacao"
+  - "Alamat ng Bulkang Mayon (Daragang Magayon)"
+  - "Kapre"
+  - "Malakas at Maganda"
+  - "Alamat ng Ampalaya"
+  - "Sirena ug Siyokoy"
+  - "Bernardo Carpio"
+  - "Diwata sa Mt. Apo"
