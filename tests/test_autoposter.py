@@ -119,12 +119,25 @@ def test_gemini_cut_off_answer_is_retried(monkeypatch):
     assert writer.write_post(cfg(), "reel", "K", "m", [], "x", sleep=lambda s: None)["beats"]
 
 
-def test_reel_schema_uses_cartoon_options():
-    sch = writer.schema_for("reel")["properties"]
-    assert "beats" in sch and "headline" not in sch
-    beat = sch["beats"]["items"]["properties"]
-    assert "saudi" in beat["background"]["enum"] and "wood" not in beat["background"]["enum"]
-    assert beat["shot"]["enum"] == ["scene", "rule", "call", "ending"]
+def test_reel_uses_no_schema_but_a_format_in_the_prompt(monkeypatch):
+    # a big story schema made Gemini answer HTTP 400 "too many states", so reels must send none
+    assert writer.schema_for("reel") is None
+    assert writer.schema_for("image")["properties"]["headline"]
+    fmt = writer.reel_format()
+    example = json.loads(fmt.splitlines()[1])
+    assert len(writer.clean_beats(example, cfg())[1]) == 8   # the example itself is valid
+    assert "saudi" in fmt and "wood" not in fmt.split("background:")[1].splitlines()[0]
+    sent = {}
+
+    def fake_post(url, json, timeout, headers):
+        sent.update(json)
+        return FakeResp(200, {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+            {"text": "```json\n" + __import__("json").dumps(POST) + "\n```"}]}}]})
+
+    monkeypatch.setattr(writer.requests, "post", fake_post)
+    p = writer.write_post(cfg(), "reel", "K", "m", [], "x", sleep=lambda s: None)
+    assert p["beats"] and "responseSchema" not in sent["generationConfig"]
+    assert "Allowed values" in sent["contents"][0]["parts"][0]["text"]
 
 
 def test_reel_prompt_has_story_flow():

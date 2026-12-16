@@ -24,65 +24,78 @@ IMAGE_PROPS = {
     "subtext": {"type": "STRING", "description": "Small text under the headline, max 20 words"},
     "background_query": {"type": "STRING", "description": "2-4 English words to search a stock photo"},
 }
-CHAR_ON_SCREEN = {"type": "OBJECT", "properties": {
-    "id": STR,
-    "expression": {"type": "STRING", "enum": list(cartoon.EXPRESSIONS)},
-    "pose": {"type": "STRING", "enum": list(cartoon.POSES)},
-    "prop": {"type": "STRING", "enum": list(cartoon.PROPS)},
-}, "required": ["id", "expression", "pose", "prop"]}
-
-REEL_PROPS = {
-    "cast": {
-        "type": "ARRAY",
-        "description": "2-4 characters. Their look stays the same in every beat.",
-        "items": {"type": "OBJECT", "properties": {
-            "id": {"type": "STRING", "description": "the character's first name in lowercase, e.g. 'jun'"},
-            "gender": {"type": "STRING", "enum": ["male", "female"]},
-            "age": {"type": "STRING", "enum": ["child", "adult", "old"]},
-            "skin": {"type": "STRING", "enum": list(cartoon.SKINS)},
-            "hair": {"type": "STRING", "enum": list(cartoon.HAIR_STYLES)},
-            "hat": {"type": "STRING", "enum": list(cartoon.HATS)},
-            "shirt": {"type": "STRING", "description": "shirt color as hex, e.g. #4A78B5 blue, #3C9A64 green, #E58FB0 pink, #C8504A red"},
-        }, "required": ["id", "gender", "age", "skin", "hair", "hat", "shirt"]},
-    },
-    "beats": {
-        "type": "ARRAY",
-        "description": "The story, one short shot per narration sentence",
-        "items": {"type": "OBJECT", "properties": {
-            "shot": {"type": "STRING", "enum": ["scene", "rule", "call", "ending"]},
-            "background": {"type": "STRING", "enum": [b for b in cartoon.BACKGROUNDS if b not in ("wood", "red_house")]},
-            "characters": {"type": "ARRAY", "items": CHAR_ON_SCREEN, "description": "0-4 cast members on screen"},
-            "closeup": {"type": "BOOLEAN", "description": "one big character for an emotional line"},
-            "speaker": {"type": "STRING", "description": "id of the character whose mouth moves and who owns the bubble"},
-            "bubble": {"type": "STRING", "description": "speech bubble text, max 6 words, or empty"},
-            "pill": {"type": "STRING", "description": "small top label, 2-5 words, e.g. 'OFW WALANG IPON', 'EDAD: 45', 'IPON NI JUN: ₱61,000'"},
-            "pill_icon": {"type": "STRING", "enum": ["!", "₱"]},
-            "sign": {"type": "STRING", "description": "optional sign text, e.g. '1 BUWAN LANG SA PINAS', 'WELCOME HOME, JUN!'"},
-            "sign_style": {"type": "STRING", "enum": ["red", "stamp", "banner"]},
-            "rule_number": {"type": "INTEGER"},
-            "rule_title": {"type": "STRING", "description": "rule name, 2-4 words, e.g. 'MAGTABI MUNA'"},
-            "rule_visual": {"type": "STRING", "enum": ["jar", "list", "stop", "number", "none"]},
-            "jar_label": STR,
-            "jar_fill": {"type": "NUMBER", "description": "0.0-1.0 how full the savings jar is"},
-            "big_text": {"type": "STRING", "description": "big amount like '₱15,000 / BUWAN' (jar/number) or the word on the stop sign"},
-            "list_title": STR,
-            "list_items": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
-                "label": STR, "amount": STR, "total": {"type": "BOOLEAN"}}, "required": ["label", "amount"]}},
-            "top_place": {"type": "STRING", "description": "call shot: place of the first character, e.g. 'SAUDI'"},
-            "bottom_place": {"type": "STRING", "description": "call shot: place of the second character, e.g. 'PINAS'"},
-            "narration": {"type": "STRING", "description": "ONE short spoken sentence, 5-14 words. Never two sentences."},
-            "highlight": {"type": "ARRAY", "items": STR, "description": "1-2 key words from the narration shown in yellow"},
-        }, "required": ["shot", "characters", "narration", "highlight"]},
-    },
-}
-
-
-def schema_for(fmt: str, beats: int = 26) -> dict:
-    props = dict(BASE_PROPS)
-    props.update(REEL_PROPS if fmt == "reel" else IMAGE_PROPS if fmt == "image" else {})
+def schema_for(fmt: str) -> dict | None:
+    """Gemini schema for image/text posts. Reels get NO schema: the story schema is too big for Gemini's
+    constrained decoding ("too many states"), so the reel format is described in the prompt and checked
+    in clean_beats()."""
     if fmt == "reel":
-        props["beats"] = dict(props["beats"], minItems=max(8, beats - 4), maxItems=beats + 8)
+        return None
+    props = dict(BASE_PROPS)
+    props.update(IMAGE_PROPS if fmt == "image" else {})
     return {"type": "OBJECT", "properties": props, "required": list(props)}
+
+
+def _opts(values) -> str:
+    return "|".join(values)
+
+
+def reel_format() -> str:
+    """Plain-text description of the JSON a reel needs (used instead of a schema)."""
+    example = {
+        "title": "Jun, OFW na walang ipon", "caption": "post text without hashtags", "hashtags": ["#KwentongPera"],
+        "cast": [{"id": "jun", "gender": "male", "age": "adult", "skin": "medium", "hair": "bowl", "hat": "none",
+                  "shirt": "#4A78B5"},
+                 {"id": "ben", "gender": "male", "age": "adult", "skin": "dark", "hair": "curly", "hat": "none",
+                  "shirt": "#3C9A64"}],
+        "beats": [
+            {"shot": "scene", "background": "saudi", "characters": [{"id": "jun", "expression": "sad", "pose": "stand",
+             "prop": "box"}], "pill": "OFW WALANG IPON", "pill_icon": "!", "sign": "PART 1", "sign_style": "stamp",
+             "narration": "Naaalala mo pa ba si Jun?", "highlight": ["Jun"]},
+            {"shot": "scene", "background": "grass", "characters": [
+                {"id": "jun", "expression": "worried", "pose": "stand", "prop": "none"},
+                {"id": "ben", "expression": "happy", "pose": "point", "prop": "none"}],
+             "speaker": "ben", "bubble": "HINDI PA HULI, JUN!", "narration": "Sabi ni Ben, hindi pa huli ang lahat.",
+             "highlight": ["hindi pa huli"]},
+            {"shot": "rule", "rule_number": 1, "rule_title": "MAGTABI MUNA", "rule_visual": "jar", "jar_label": "IPON",
+             "jar_fill": 0.3, "big_text": "₱15,000 / BUWAN", "characters": [],
+             "narration": "Rule number one, magtabi muna bago gumastos.", "highlight": ["magtabi muna"]},
+            {"shot": "rule", "rule_number": 2, "rule_title": "BUDGET NG PADALA", "rule_visual": "list",
+             "list_title": "BUDGET NG PADALA", "list_items": [{"label": "PAGKAIN", "amount": "₱15,000"},
+                                                             {"label": "KABUUAN", "amount": "₱30,000", "total": True}],
+             "characters": [], "narration": "Rule number two, may budget ang padala.", "highlight": ["budget"]},
+            {"shot": "rule", "rule_number": 3, "rule_title": "MATUTONG TUMANGGI", "rule_visual": "stop",
+             "big_text": "HINDI", "characters": [], "narration": "Rule number three, matutong tumanggi.",
+             "highlight": ["tumanggi"]},
+            {"shot": "call", "top_place": "SAUDI", "bottom_place": "PINAS", "characters": [
+                {"id": "jun", "expression": "worried", "pose": "stand", "prop": "phone"},
+                {"id": "ben", "expression": "happy", "pose": "stand", "prop": "phone"}],
+             "speaker": "ben", "bubble": "JUN, PAUTANG NAMAN!", "narration": "Tumawag ang pinsan niya.",
+             "highlight": ["tumawag"]},
+            {"shot": "scene", "background": "room", "closeup": True, "characters": [
+                {"id": "jun", "expression": "proud", "pose": "stand", "prop": "none"}],
+             "narration": "Ang mahalaga, may natitira para sa sarili.", "highlight": ["natitira"]},
+            {"shot": "ending", "characters": [{"id": "jun", "expression": "happy", "pose": "wave", "prop": "none"}],
+             "sign": "ABANGAN ANG PART 2!", "sign_style": "banner",
+             "narration": "I-share mo ito at i-follow para sa part two!", "highlight": ["i-share"]},
+        ],
+    }
+    backgrounds = [b for b in cartoon.BACKGROUNDS if b not in ("wood", "red_house")]
+    return "\n".join([
+        "Answer with ONLY one JSON object (no markdown) shaped like this example (the example is short; "
+        "your beats list must be the full story):",
+        json.dumps(example, ensure_ascii=False),
+        "Allowed values:",
+        "- shot: scene|rule|call|ending",
+        f"- background: {_opts(backgrounds)}",
+        f"- expression: {_opts(cartoon.EXPRESSIONS)}; pose: {_opts(cartoon.POSES)}; prop: {_opts(cartoon.PROPS)}",
+        f"- cast: gender male|female; age child|adult|old; skin {_opts(cartoon.SKINS)}; "
+        f"hair {_opts(cartoon.HAIR_STYLES)}; hat {_opts(cartoon.HATS)}; shirt a hex color",
+        "- pill_icon: !|₱ (₱ for money); sign_style: red|stamp|banner; rule_visual: jar|list|stop|number|none",
+        "- jar_fill: 0.0-1.0; characters: 0-4 cast ids per beat (call shots: exactly 2, first is top)",
+        "- Optional keys may be left out: closeup, speaker, bubble, pill, pill_icon, sign, sign_style, rule_*, "
+        "jar_*, big_text, list_*, top_place, bottom_place.",
+        "- narration: ONE short spoken sentence of 5-14 words per beat. highlight: 1-2 words from that sentence.",
+    ])
 
 
 def min_beats(cfg: PageConfig) -> int:
@@ -157,16 +170,11 @@ def build_prompt(cfg: PageConfig, fmt: str, recent_titles: list[str], today: str
     return "\n".join(lines)
 
 
-def _call(model: str, api_key: str, prompt: str, schema: dict, timeout: int = 120) -> dict:
-    body = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 1.0,
-            "maxOutputTokens": 32768,
-            "responseMimeType": "application/json",
-            "responseSchema": schema,
-        },
-    }
+def _call(model: str, api_key: str, prompt: str, schema: dict | None, timeout: int = 180) -> dict:
+    config = {"temperature": 1.0, "maxOutputTokens": 32768, "responseMimeType": "application/json"}
+    if schema:
+        config["responseSchema"] = schema
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": config}
     r = requests.post(API.format(model=model), json=body, timeout=timeout,
                       headers={"x-goog-api-key": api_key})
     if r.status_code != 200:
@@ -179,7 +187,13 @@ def _call(model: str, api_key: str, prompt: str, schema: dict, timeout: int = 12
         raise WriterError(f"Gemini {model} returned no text: {json.dumps(data)[:300]}") from e
     if cand.get("finishReason") not in (None, "STOP"):
         raise WriterError(f"Gemini {model} stopped early ({cand.get('finishReason')})")
-    return json.loads(text)
+    text = text.strip()
+    if text.startswith("```"):  # tolerate a markdown fence around the JSON
+        text = text.strip("`").removeprefix("json").strip()
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise WriterError(f"Gemini {model} did not return a JSON object")
+    return data
 
 
 def _s(v) -> str:
@@ -322,7 +336,9 @@ def write_post(cfg: PageConfig, fmt: str, api_key: str, model: str,
                recent_titles: list[str], today: str, retries: int = 2, sleep=time.sleep) -> dict:
     """Returns a cleaned post dict. Tries the configured model, then free fallbacks."""
     prompt = build_prompt(cfg, fmt, recent_titles, today)
-    schema = schema_for(fmt, cfg.reel_beats)
+    schema = schema_for(fmt)
+    if fmt == "reel":
+        prompt += "\n\n" + reel_format()
     models = [model] + [m for m in FALLBACK_MODELS if m != model]
     errors = []
     for m in models:
