@@ -70,17 +70,23 @@ REEL_PROPS = {
                 "label": STR, "amount": STR, "total": {"type": "BOOLEAN"}}, "required": ["label", "amount"]}},
             "top_place": {"type": "STRING", "description": "call shot: place of the first character, e.g. 'SAUDI'"},
             "bottom_place": {"type": "STRING", "description": "call shot: place of the second character, e.g. 'PINAS'"},
-            "narration": {"type": "STRING", "description": "ONE spoken sentence, 5-16 words"},
+            "narration": {"type": "STRING", "description": "ONE short spoken sentence, 5-14 words. Never two sentences."},
             "highlight": {"type": "ARRAY", "items": STR, "description": "1-2 key words from the narration shown in yellow"},
         }, "required": ["shot", "characters", "narration", "highlight"]},
     },
 }
 
 
-def schema_for(fmt: str) -> dict:
+def schema_for(fmt: str, beats: int = 26) -> dict:
     props = dict(BASE_PROPS)
     props.update(REEL_PROPS if fmt == "reel" else IMAGE_PROPS if fmt == "image" else {})
+    if fmt == "reel":
+        props["beats"] = dict(props["beats"], minItems=max(8, beats - 4), maxItems=beats + 8)
     return {"type": "OBJECT", "properties": props, "required": list(props)}
+
+
+def min_beats(cfg: PageConfig) -> int:
+    return max(8, int(cfg.reel_beats * 0.7))
 
 
 class WriterError(Exception):
@@ -112,7 +118,8 @@ def build_prompt(cfg: PageConfig, fmt: str, recent_titles: list[str], today: str
     ]
     if fmt == "reel":
         lines += [
-            f"The reel is an animated cartoon STORY of about {cfg.reel_beats} beats (60-100 seconds), told by one "
+            f"The reel is an animated cartoon STORY of {cfg.reel_beats} beats (60-100 seconds; you MUST write all "
+            f"{cfg.reel_beats} beats and finish the whole story through the ENDING), told by one "
             "narrator, in the style of viral Filipino 'kwentong pera' reels. Each beat is ONE short spoken sentence "
             "with one simple shot. The characters are fictional ordinary Filipinos with first names (never real people).",
             "Follow this story flow:",
@@ -155,6 +162,7 @@ def _call(model: str, api_key: str, prompt: str, schema: dict, timeout: int = 12
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {
             "temperature": 1.0,
+            "maxOutputTokens": 32768,
             "responseMimeType": "application/json",
             "responseSchema": schema,
         },
@@ -165,9 +173,12 @@ def _call(model: str, api_key: str, prompt: str, schema: dict, timeout: int = 12
         raise WriterError(f"Gemini {model} HTTP {r.status_code}: {r.text[:300]}")
     data = r.json()
     try:
-        text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+        cand = data["candidates"][0]
+        text = "".join(p.get("text", "") for p in cand["content"]["parts"])
     except (KeyError, IndexError) as e:
         raise WriterError(f"Gemini {model} returned no text: {json.dumps(data)[:300]}") from e
+    if cand.get("finishReason") not in (None, "STOP"):
+        raise WriterError(f"Gemini {model} stopped early ({cand.get('finishReason')})")
     return json.loads(text)
 
 
@@ -240,9 +251,47 @@ def clean_beats(raw: dict, cfg: PageConfig) -> tuple[list[dict], list[dict]]:
             "narration": narration,
             "highlight": [_s(h) for h in (b.get("highlight") or [])[:3] if _s(h)],
         })
-    if len(beats) < 6:
-        raise WriterError("Gemini answer has fewer than 6 story beats")
+    beats = [part for b in beats for part in split_long_beat(b)]
+    if len(beats) < min_beats(cfg):
+        raise WriterError(f"Gemini story is too short ({len(beats)} beats, need {min_beats(cfg)}+)")
+    if not any(b["shot"] == "rule" for b in beats):
+        raise WriterError("Gemini story has no RULE part")
+    if beats[-1]["shot"] != "ending":
+        beats.append(ending_beat(cfg, cast))
     return cast, beats
+
+
+def split_long_beat(beat: dict, max_words: int = 18) -> list[dict]:
+    """One sentence per shot keeps captions and pictures moving; long narration is split into sentences."""
+    words = beat["narration"].split()
+    if len(words) <= max_words:
+        return [beat]
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", beat["narration"]) if x.strip()]
+    parts: list[str] = []
+    for sent in sentences:
+        sw = sent.split()
+        while len(sw) > max_words:  # a very long sentence: cut at a comma near the middle, else in half
+            cut = next((i + 1 for i in range(len(sw) // 3, 2 * len(sw) // 3) if sw[i].endswith(",")), len(sw) // 2)
+            parts.append(" ".join(sw[:cut]))
+            sw = sw[cut:]
+        parts.append(" ".join(sw))
+    out = []
+    for i, text in enumerate(parts):
+        b = dict(beat, narration=text)
+        if i > 0:  # keep the picture, drop things that should only pop once
+            b.update(bubble="" if beat["shot"] != "call" else beat["bubble"], sign="" if beat["sign_style"] == "stamp" else beat["sign"])
+        out.append(b)
+    return out
+
+
+def ending_beat(cfg: PageConfig, cast: list[dict]) -> dict:
+    chars = [{"id": c["id"], "expression": "happy", "pose": "wave", "prop": "none"} for c in cast[:2]]
+    cta = cfg.call_to_action or "I-share at i-follow ang page para sa susunod na kwento"
+    return {"shot": "ending", "background": "grass", "characters": chars, "closeup": False, "speaker": "",
+            "bubble": "", "pill": "", "pill_icon": "!", "sign": "", "sign_style": "banner", "rule_number": 1,
+            "rule_title": "", "rule_visual": "none", "jar_label": "IPON", "jar_fill": 0.5, "big_text": "",
+            "list_title": "", "list_items": [], "top_place": "", "bottom_place": "",
+            "narration": cta.rstrip(".!") + "!", "highlight": ["i-share", "i-follow"]}
 
 
 def clean_post(raw: dict, cfg: PageConfig, fmt: str = "image") -> dict:
@@ -273,7 +322,7 @@ def write_post(cfg: PageConfig, fmt: str, api_key: str, model: str,
                recent_titles: list[str], today: str, retries: int = 2, sleep=time.sleep) -> dict:
     """Returns a cleaned post dict. Tries the configured model, then free fallbacks."""
     prompt = build_prompt(cfg, fmt, recent_titles, today)
-    schema = schema_for(fmt)
+    schema = schema_for(fmt, cfg.reel_beats)
     models = [model] + [m for m in FALLBACK_MODELS if m != model]
     errors = []
     for m in models:

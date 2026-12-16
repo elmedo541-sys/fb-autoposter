@@ -43,7 +43,7 @@ POST = {
 
 
 def cfg(**kw):
-    base = dict(page_name="Test Page", topic="money tips", reel_beats=20)
+    base = dict(page_name="Test Page", topic="money tips", reel_beats=8)
     base.update(kw)
     return PageConfig(**base)
 
@@ -95,8 +95,28 @@ def test_clean_reel_beats():
     assert p["beats"][2]["rule_number"] == 2 and p["beats"][2]["list_items"][1]["total"] is True
     assert p["beats"][3]["jar_fill"] == 1.0
     assert p["beats"][6]["closeup"] is True
-    with pytest.raises(writer.WriterError, match="fewer than 6"):
+    with pytest.raises(writer.WriterError, match="too short"):
         writer.clean_post(dict(POST, beats=POST["beats"][:3]), cfg(), "reel")
+
+
+def test_long_narration_is_split_and_ending_added():
+    raw = dict(POST, beats=[b for b in POST["beats"] if b.get("shot") != "ending"])
+    raw["beats"][0] = dict(raw["beats"][0], narration="Naaalala mo pa ba si Jun, ang OFW sa Saudi na walang naipon? "
+                           "Sampung taon siyang nagtrabaho doon, pero pag-uwi niya, wala siyang kahit isang piso sa bangko.")
+    p = writer.clean_post(raw, cfg(), "reel")
+    assert p["beats"][0]["narration"].endswith("naipon?") and p["beats"][0]["sign"] == "Part 1"
+    assert p["beats"][1]["sign"] == "" and len(p["beats"][1]["narration"].split()) <= 18
+    assert p["beats"][-1]["shot"] == "ending"
+    raw2 = dict(POST, beats=[b for b in POST["beats"] if b.get("shot") != "rule"] * 2)
+    with pytest.raises(writer.WriterError, match="no RULE"):
+        writer.clean_post(raw2, cfg(), "reel")
+
+
+def test_gemini_cut_off_answer_is_retried(monkeypatch):
+    answers = [FakeResp(200, {"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": "{"}]}}]}),
+               FakeResp(200, {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(POST)}]}}]})]
+    monkeypatch.setattr(writer.requests, "post", lambda *a, **k: answers.pop(0))
+    assert writer.write_post(cfg(), "reel", "K", "m", [], "x", sleep=lambda s: None)["beats"]
 
 
 def test_reel_schema_uses_cartoon_options():
@@ -109,7 +129,7 @@ def test_reel_schema_uses_cartoon_options():
 
 def test_reel_prompt_has_story_flow():
     prompt = writer.build_prompt(cfg(), "reel", [], "2026-12-16")
-    assert "THREE RULES" in prompt and "HOOK" in prompt and "about 20 beats" in prompt
+    assert "THREE RULES" in prompt and "HOOK" in prompt and "MUST write all" in prompt
 
 
 def test_old_page_yaml_keys_still_work(tmp_path):
@@ -187,9 +207,10 @@ def test_story_reel_with_voice(tmp_path):
     v = [s for s in info["streams"] if s["codec_name"] == "h264"][0]
     assert (v["width"], v["height"]) == (1080, 1920)
     assert any(s["codec_name"] == "aac" for s in info["streams"])
-    # 7 voiced beats of 1.5+0.2s, one unvoiced beat of max(1.3, 4/2.6+0.2)
-    expected = 7 * 1.7 + max(1.3, 4 / 2.6 + 0.2)
-    assert abs(float(info["format"]["duration"]) - expected) < 0.3
+    from autoposter.video import MIN_BEAT, PAD
+    # 7 voiced beats of ~1.5 s (+ mp3 padding) + PAD, one unvoiced beat timed from its 4 words
+    expected = 7 * (1.5 + PAD) + max(MIN_BEAT, 4 / 2.6 + PAD)
+    assert abs(float(info["format"]["duration"]) - expected) < 0.5
 
 
 def test_captions_follow_voice_word_times():

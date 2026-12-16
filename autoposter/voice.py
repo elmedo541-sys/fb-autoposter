@@ -74,6 +74,18 @@ def google_tts(text: str, lang: str, out: Path) -> None:
     out.write_bytes(data)
 
 
+def trim_end_silence(path: Path) -> None:
+    """The voice service adds about a second of silence at the end; remove it so beats flow."""
+    tmp = path.with_suffix(".trim.mp3")
+    res = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(path), "-af",
+                          "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse",
+                          "-c:a", "libmp3lame", "-q:a", "3", str(tmp)], capture_output=True, timeout=120)
+    if res.returncode == 0 and tmp.exists() and audio_seconds(tmp) > 0.3:
+        tmp.replace(path)
+    else:
+        tmp.unlink(missing_ok=True)
+
+
 def _ok(out: Path) -> bool:
     return out.exists() and out.stat().st_size > 1000 and audio_seconds(out) > 0.3
 
@@ -88,6 +100,7 @@ def speak(text: str, voice: str, rate: str, out: Path, tries: int = 2, log=print
         try:
             asyncio.run(asyncio.wait_for(_speak(text, voice, rate, out), timeout=60))
             if _ok(out):
+                trim_end_silence(out)
                 return out
         except Exception as e:  # network hiccups, service changes
             errors.append(f"edge: {e}")
@@ -98,6 +111,7 @@ def speak(text: str, voice: str, rate: str, out: Path, tries: int = 2, log=print
     try:
         google_tts(text, lang, out)
         if _ok(out):
+            trim_end_silence(out)
             return out
     except Exception as e:
         errors.append(f"google: {e}")

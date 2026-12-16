@@ -16,7 +16,7 @@ from .voice import audio_seconds, speak, word_times
 
 FPS = 24
 W, H = C.W, C.H
-MIN_BEAT, PAD = 1.3, 0.2
+MIN_BEAT, PAD = 1.2, 0.25
 
 
 class VideoError(Exception):
