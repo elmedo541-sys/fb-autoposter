@@ -69,9 +69,8 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
         photo = stock.fetch_background("photo", post["background_query"], secrets.pexels_api_key, workdir, log)
         media = render_feed_image(post, cfg.page_name, cfg.colors, workdir / "post.jpg", photo)
     elif fmt == "reel":
-        bg_video = stock.fetch_background("video", post["background_query"], secrets.pexels_api_key, workdir, log)
-        media = make_reel(post, cfg.page_name, cfg.colors, cfg.seconds_per_slide, workdir,
-                          bg_video=bg_video, music_dir=ROOT / "music", log=log)
+        media = make_reel(post, workdir, voice=cfg.voice, voice_rate=cfg.voice_rate,
+                          music_dir=ROOT / "music", music_volume=cfg.music_volume, log=log)
     if media:
         log(f"Made {media.relative_to(ROOT)}")
 

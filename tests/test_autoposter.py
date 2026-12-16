@@ -12,12 +12,26 @@ from autoposter.render import drawable
 POST = {
     "title": "₱20 a day challenge", "caption": "Kaya mo 'to! 💪", "hashtags": ["ipon", "#Ipon", "#pera tips"],
     "headline": "Ang ₱20 kada araw ay ₱7,300 sa isang taon", "subtext": "Disiplina lang.",
-    "slides": ["Akala mo maliit lang? 🤔", "₱600 kada buwan", "I-follow!"], "background_query": "coins jar",
+    "background_query": "coins jar",
+    "cast": [{"id": "Ramil", "gender": "male", "age": "adult", "skin": "medium", "hair": "short",
+              "hat": "hard_hat", "shirt": "#A0414B"},
+             {"id": "lisa", "gender": "female", "age": "adult", "skin": "light", "hair": "long",
+              "hat": "none", "shirt": "not-a-color"}],
+    "scenes": [
+        {"background": "desert_city", "characters": [{"id": "ramil", "expression": "worried", "pose": "stand"}],
+         "label": "8 taon sa Qatar", "label_number": "8", "caption": "8 taon", "narration": "Si Ramil ay OFW. 🤔"},
+        {"background": "moon_base", "characters": [{"id": "ghost", "expression": "happy", "pose": "wave"}],
+         "label": "", "caption": "₱0", "narration": "Walang ipon."},
+        {"background": "home", "characters": [{"id": "ramil", "expression": "x", "pose": "y"},
+                                               {"id": "lisa", "expression": "happy", "pose": "wave"}],
+         "label": "Aral", "caption": "Ipon muna", "narration": "Ipon muna bago gastos."},
+        {"background": "home", "characters": [], "label": "", "caption": "", "narration": ""},
+    ],
 }
 
 
 def cfg(**kw):
-    base = dict(page_name="Test Page", topic="money tips", reel_slides=3, seconds_per_slide=2)
+    base = dict(page_name="Test Page", topic="money tips", reel_scenes=6)
     base.update(kw)
     return PageConfig(**base)
 
@@ -48,15 +62,38 @@ def test_secrets_required(monkeypatch):
     with pytest.raises(ConfigError, match="GEMINI_API_KEY, FB_PAGE_ID, FB_PAGE_TOKEN"):
         load_secrets()
     monkeypatch.setenv("GEMINI_API_KEY", "k")
-    assert load_secrets(require_facebook=False).gemini_model == "gemini-2.5-flash"
+    assert load_secrets(require_facebook=False).gemini_model == "gemini-3.5-flash-lite"
 
 
 # ---------- writer ----------
-def test_clean_post_normalises_hashtags_and_slides():
+def test_clean_post_normalises_hashtags():
     p = writer.clean_post(POST, cfg(max_hashtags=5))
     assert p["hashtags"] == ["#ipon", "#peratips"]
-    assert len(p["slides"]) == 3
     assert writer.full_caption(p).endswith("#ipon #peratips")
+    assert "scenes" not in p and p["headline"]
+
+
+def test_clean_reel_scenes():
+    p = writer.clean_post(POST, cfg(), "reel")
+    assert [c["id"] for c in p["cast"]] == ["ramil", "lisa"]
+    assert p["cast"][1]["shirt"] == "#A0414B"           # bad color replaced
+    assert len(p["scenes"]) == 3                         # empty narration dropped
+    assert p["scenes"][1]["background"] == "city_street"  # unknown background replaced
+    assert p["scenes"][1]["characters"] == []             # unknown cast member dropped
+    with pytest.raises(writer.WriterError, match="fewer than 3"):
+        writer.clean_post(dict(POST, scenes=POST["scenes"][:2]), cfg(), "reel")
+
+
+def test_reel_schema_uses_cartoon_options():
+    sch = writer.schema_for("reel")["properties"]
+    assert "scenes" in sch and "headline" not in sch
+    assert sch["scenes"]["items"]["properties"]["background"]["enum"][0] == "desert_city"
+
+
+def test_old_page_yaml_keys_still_work(tmp_path):
+    p = tmp_path / "page.yaml"
+    p.write_text("page_name: a\ntopic: b\nreel_slides: 5\nseconds_per_slide: 4.5\n")
+    assert load_page_config(p).reel_scenes == 6
 
 
 def test_prompt_contains_rules_story_and_history():
@@ -81,20 +118,24 @@ def test_write_post_falls_back_to_next_model(monkeypatch):
     def fake_post(url, json, timeout, headers):
         calls.append(url)
         assert headers["x-goog-api-key"] == "KEY"
-        if "flash-lite" not in url:
+        if "gemini-3.5-flash-lite" in url:
             return FakeResp(429, {"error": "quota"})
+        if "gemini-old" in url:
+            return FakeResp(404, {"error": "no longer available to new users"})
         return FakeResp(200, {"candidates": [{"content": {"parts": [{"text": __import__("json").dumps(POST)}]}}]})
 
     monkeypatch.setattr(writer.requests, "post", fake_post)
-    p = writer.write_post(cfg(), "reel", "KEY", "gemini-2.5-flash", [], "2026-12-15", retries=1, sleep=lambda s: None)
-    assert p["title"] == POST["title"]
-    assert sum("flash-lite" not in u for u in calls) == 2  # 429 is retried once, then fallback
+    p = writer.write_post(cfg(), "reel", "KEY", "gemini-old", [], "2026-12-15", retries=1, sleep=lambda s: None)
+    assert p["title"] == POST["title"] and p["scenes"]
+    names = [u.split("/models/")[1].split(":")[0] for u in calls]
+    # retired model: no retry; 429: retried once; then the next free model
+    assert names == ["gemini-old", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
 
 
 def test_write_post_bad_key_fails_fast(monkeypatch):
     monkeypatch.setattr(writer.requests, "post", lambda *a, **k: FakeResp(400, {"error": "API key not valid"}))
     with pytest.raises(writer.WriterError, match="GEMINI_API_KEY is not valid"):
-        writer.write_post(cfg(), "text", "BAD", "gemini-2.5-flash", [], "x", sleep=lambda s: None)
+        writer.write_post(cfg(), "text", "BAD", "gemini-3.5-flash-lite", [], "x", sleep=lambda s: None)
 
 
 # ---------- rendering ----------
@@ -109,17 +150,59 @@ def test_feed_image(tmp_path):
     assert Image.open(out).size == (1080, 1350)
 
 
-def test_reel_video(tmp_path):
-    from autoposter.video import make_reel
-    out = make_reel(POST, "Test Page", ["#111111", "#222222", "#FFC93C"], 2, tmp_path, log=lambda *_: None)
+def _probe(path):
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height",
-                            "-show_entries", "format=duration", "-of", "json", str(out)],
+                            "-show_entries", "format=duration", "-of", "json", str(path)],
                            capture_output=True, text=True, check=True)
-    info = json.loads(probe.stdout)
+    return json.loads(probe.stdout)
+
+
+def test_story_reel_with_voice_and_music(tmp_path):
+    from autoposter.video import make_reel
+    post = writer.clean_post(POST, cfg(), "reel")
+    music = tmp_path / "music"
+    music.mkdir()
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=f=440:d=2", str(music / "m.mp3")], check=True)
+
+    def fake_tts(text, voice, rate, out, log=print):
+        if "Walang" in text:
+            return None  # one scene's voice fails: it must still get its length from the words
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=f=220:d=1.5", str(out)], check=True)
+        return out
+
+    out = make_reel(post, tmp_path, voice="fil-PH-BlessicaNeural", music_dir=music, log=lambda *_: None, tts=fake_tts)
+    info = _probe(out)
     v = [s for s in info["streams"] if s["codec_name"] == "h264"][0]
     assert (v["width"], v["height"]) == (1080, 1920)
     assert any(s["codec_name"] == "aac" for s in info["streams"])
-    assert abs(float(info["format"]["duration"]) - 6) < 0.2
+    # 2 voiced scenes of max(2.5, 1.5+0.6)=2.5s + one unvoiced scene of 2.5s
+    assert abs(float(info["format"]["duration"]) - 7.5) < 0.3
+
+
+def test_cartoon_draws_every_option():
+    from autoposter import cartoon
+    for bg in cartoon.BACKGROUNDS:
+        assert cartoon.background(bg).size == (1080, 1920)
+    for i, e in enumerate(cartoon.EXPRESSIONS):
+        spr = cartoon.character_sprite({"gender": "female" if i % 2 else "male", "hat": cartoon.HATS[i % 5],
+                                        "age": ("child", "adult", "old")[i % 3]}, e, cartoon.POSES[i % 4], i % 2 == 0, i % 3 == 0)
+        assert spr.mode == "RGBA" and spr.getbbox()
+
+
+def test_voice_falls_back_to_google(tmp_path, monkeypatch):
+    from autoposter import voice
+
+    async def broken(*a):
+        raise OSError("edge down")
+
+    def fake_google(text, lang, out):
+        assert lang == "fil"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=d=1", str(out)], check=True)
+
+    monkeypatch.setattr(voice, "_speak", broken)
+    monkeypatch.setattr(voice, "google_tts", fake_google)
+    assert voice.speak("Kumusta", "fil-PH-BlessicaNeural", "+0%", tmp_path / "v.mp3", log=lambda *_: None)
+    assert voice._chunks("a " * 200, 50)[0] == ("a " * 25).strip()
 
 
 # ---------- stock ----------

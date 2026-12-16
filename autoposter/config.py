@@ -28,8 +28,13 @@ class PageConfig:
     call_to_action: str = ""
     max_hashtags: int = 5
     formats: list[str] = field(default_factory=lambda: ["image", "reel", "text"])
-    reel_slides: int = 4
-    seconds_per_slide: float = 4.0
+    reel_scenes: int = 6
+    voice: str = "fil-PH-BlessicaNeural"   # free Microsoft Edge voice; fil-PH-AngeloNeural = male
+    voice_rate: str = "+0%"
+    music_volume: float = 0.12
+    # old settings from version 1, still accepted so an old page.yaml keeps working
+    reel_slides: int | None = None
+    seconds_per_slide: float | None = None
     colors: list[str] = field(default_factory=lambda: ["#0F172A", "#1E3A8A", "#F59E0B"])
 
 
@@ -59,10 +64,12 @@ def load_page_config(path: Path | None = None) -> PageConfig:
     bad = [f for f in cfg.formats if f not in FORMATS]
     if bad or not cfg.formats:
         raise ConfigError(f"page.yaml: formats must be a list using only {FORMATS}")
-    if not 2 <= cfg.reel_slides <= 8:
-        raise ConfigError("page.yaml: reel_slides must be 2-8")
-    if not 2 <= cfg.seconds_per_slide <= 10:
-        raise ConfigError("page.yaml: seconds_per_slide must be 2-10")
+    if "reel_scenes" not in data and cfg.reel_slides:
+        cfg.reel_scenes = cfg.reel_slides + 1
+    if not 3 <= cfg.reel_scenes <= 10:
+        raise ConfigError("page.yaml: reel_scenes must be 3-10")
+    if not 0 <= cfg.music_volume <= 1:
+        raise ConfigError("page.yaml: music_volume must be between 0 and 1")
     return cfg
 
 
@@ -70,7 +77,7 @@ def load_secrets(require_facebook: bool = True) -> Secrets:
     env = os.environ
     s = Secrets(
         gemini_api_key=env.get("GEMINI_API_KEY", "").strip(),
-        gemini_model=env.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash",
+        gemini_model=env.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite",
         fb_page_id=env.get("FB_PAGE_ID", "").strip(),
         fb_page_token=env.get("FB_PAGE_TOKEN", "").strip(),
         pexels_api_key=env.get("PEXELS_API_KEY", "").strip(),

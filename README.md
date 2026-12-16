@@ -4,7 +4,7 @@ Usa ka agent nga **mo-post sa imong Facebook Page adlaw-adlaw, awtomatik, ug LIB
 
 Kada adlaw:
 1. **Gemini AI** (libre) mosulat og bag-ong post: caption, hashtags, ug text para sa litrato o reel. Dili niya usbon ang mga ideya nga na-post na (gina-save sa `history.json`).
-2. Mohimo siya og **litrato** (1080×1350) o **reel** (1080×1920 nga video, 20–30 segundos) nga naay imong kolor ug ngalan sa Page. Kung naay Pexels key, mogamit siya og libre nga stock video/litrato isip background.
+2. Mohimo siya og **litrato** (1080×1350) o **cartoon story reel** (1080×1920, 30–60 segundos): mga eksena nga naay cartoon nga karakter, background (Qatar, probinsya, balay, tindahan, airport...), label sa ibabaw, dakong dalag nga caption, subtitle sa ubos, ug **boses nga nagsugilon** (libre nga Filipino voice). Kung naay Pexels key, ang litrato nga post mogamit og libre nga stock photo isip background.
 3. Mo-post sa imong Page pinaagi sa **Facebook Graph API** (libre).
 4. **GitHub Actions** (libre) ang modagan ani kada adlaw, bisan patay imong computer.
 
@@ -86,6 +86,11 @@ Human ana, **awtomatik na siya kada adlaw sa 9:00 AM** (oras sa Pilipinas).
 
 ---
 
+## Pag-update sa bag-ong version
+
+1. I-extract ang bag-ong `fb-autoposter.zip`.
+2. Sa imong GitHub repo: **Add file → Upload files** → i-drag tanan sulod sa folder (lakip `.github` ug `autoposter`) → **Commit changes**. Ang daan nga files mapulihan; ang imong Secrets ug `history.json` dili matandog.
+
 ## Pag-usab sa settings
 
 Tanan naa sa **`page.yaml`** (sa GitHub, i-click ang file → lapis nga icon → usba → Commit):
@@ -101,7 +106,9 @@ Tanan naa sa **`page.yaml`** (sa GitHub, i-click ang file → lapis nga icon →
 - `"0 11 * * *"` = 7:00 PM
 Pwede magbutang og daghang `- cron:` lines. Ang GitHub usahay malangan og pipila ka minuto.
 
-**Music sa reels:** ibutang ang libre nga `.mp3` (YouTube Audio Library o Pixabay Music) sa `music/` folder. Kung wala, silent ang reel.
+**Boses sa reels:** `voice` sa `page.yaml`. Libre nga Microsoft Edge voice (`fil-PH-BlessicaNeural` babaye, `fil-PH-AngeloNeural` lalaki). Kung dili magamit, mo-backup siya sa Google voice. Walay Bisaya nga voice, so ang Filipino voice ang mobasa bisan Bisaya ang text.
+
+**Music sa reels:** ibutang ang libre nga `.mp3` (YouTube Audio Library o Pixabay Music) sa `music/` folder; hinay ra siya sa likod sa boses (`music_volume`).
 
 ## Kung naay problema
 
@@ -114,11 +121,11 @@ Ablihi ang failed run sa **Actions** → ang pula nga step → basaha ang `ERROR
 
 ## Limitasyon (tinuod nga sitwasyon)
 
-- Ang reels kay text + background + music (walay AI voice o AI-generated nga video), kay ang AI video generators dili libre.
+- Ang cartoon sa reels kay gi-drawing sa code (simple flat style, nagbuhi-buhi, mo-blink, mo-lihok ang baba samtang nagsulti). Dili ni AI-generated nga video kay ang AI video generators dili libre.
 - Ang Gemini free tier naay daily limit, pero 1–3 ka post kada adlaw layo pa kaayo sa limit. Sa free tier, basin gamiton sa Google ang imong prompts para sa training (walay personal nga data sa imong prompts).
 - Basaha usahay ang mga post. Ang AI usahay masayop, labi na sa numero o petsa.
 
 ---
 
 ### English summary
-Daily Facebook Page auto-poster. Gemini (free tier) writes the post, Pillow/ffmpeg render a 4:5 image or a 9:16 reel (optional free Pexels backgrounds and your own music), and the Graph API publishes it (`/feed`, `/photos`, `/video_reels`). GitHub Actions runs it on a cron. Configure in `page.yaml`, secrets in GitHub Actions secrets. Local run: `pip install -r requirements.txt`, set env vars from `.env.example`, then `python -m autoposter --dry-run [--format reel|image|text]`, or `--check` to verify the Page token. Tests: `pytest`.
+Daily Facebook Page auto-poster. Gemini (free tier, default gemini-3.5-flash-lite) writes the post, Pillow/ffmpeg render a 4:5 image or a 9:16 animated cartoon story reel with free TTS voiceover (edge-tts, Google Translate voice as backup), subtitles and optional music, and the Graph API publishes it (`/feed`, `/photos`, `/video_reels`). GitHub Actions runs it on a cron. Configure in `page.yaml`, secrets in GitHub Actions secrets. Local run: `pip install -r requirements.txt`, set env vars from `.env.example`, then `python -m autoposter --dry-run [--format reel|image|text]`, or `--check` to verify the Page token. Tests: `pytest`.

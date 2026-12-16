@@ -1,4 +1,4 @@
-"""Draws post images and reel slides with Pillow."""
+"""Draws feed images and shared text helpers with Pillow."""
 from __future__ import annotations
 
 import unicodedata
@@ -10,7 +10,6 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 NOTO = FONTS / "NotoSans.ttf"   # variable font; covers Filipino text and the peso sign
 BOLD, REGULAR = "Bold", "Regular"
 FEED_SIZE = (1080, 1350)   # 4:5, the tallest size the Facebook feed shows uncropped
-REEL_SIZE = (1080, 1920)   # 9:16
 
 
 def hex_rgb(h: str) -> tuple[int, int, int]:
@@ -118,36 +117,4 @@ def render_feed_image(post: dict, page_name: str, colors: list[str], out: Path, 
         y += sstep
     d.text((pad, h - 100), drawable(page_name), font=font(BOLD, 34), fill=accent)
     img.save(out, "JPEG", quality=92)
-    return out
-
-
-def render_reel_slide(text: str, index: int, total: int, page_name: str, colors: list[str], out: Path) -> Path:
-    """Transparent 1080x1920 overlay: a text card in the middle, page name and progress dots."""
-    w, h = REEL_SIZE
-    img = Image.new("RGBA", REEL_SIZE, (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    accent = hex_rgb(colors[-1])
-    pad, box_w = 70, w - 140
-    size = 84 if index == 0 else 64
-    fnt, lines, step = fit_text(text, BOLD, box_w - 2 * pad, 900, size, 40)
-    box_h = len(lines) * step + 2 * pad
-    top = (h - box_h) // 2
-    d.rounded_rectangle((70, top, 70 + box_w, top + box_h), radius=40, fill=(0, 0, 0, 165))
-    d.rectangle((70 + pad, top + 36, 70 + pad + 100, top + 44), fill=accent + (255,))
-    y = top + pad
-    for line in lines:
-        lw = fnt.getlength(line)
-        d.text(((w - lw) / 2, y), line, font=fnt, fill=(255, 255, 255, 255))
-        y += step
-    nfnt = font(BOLD, 40)
-    page_name = drawable(page_name)
-    nw = nfnt.getlength(page_name)
-    d.text(((w - nw) / 2, h - 330), page_name, font=nfnt, fill=accent + (255,))
-    dot, gap = 16, 14
-    x = (w - (total * dot + (total - 1) * gap)) / 2
-    for i in range(total):
-        fill = (255, 255, 255, 255) if i <= index else (255, 255, 255, 90)
-        d.ellipse((x, h - 250, x + dot, h - 250 + dot), fill=fill)
-        x += dot + gap
-    img.save(out, "PNG")
     return out
