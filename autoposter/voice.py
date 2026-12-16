@@ -21,9 +21,33 @@ def audio_seconds(path: Path) -> float:
 
 
 async def _speak(text: str, voice: str, rate: str, out: Path) -> None:
+    """Saves the mp3 and, next to it, the start time of every spoken word (for synced captions)."""
     import edge_tts  # imported here so the rest works even if it is missing
 
-    await edge_tts.Communicate(text, voice, rate=rate).save(str(out))
+    words, audio = [], bytearray()
+    try:
+        comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    except TypeError:  # older edge-tts sends word timings by default
+        comm = edge_tts.Communicate(text, voice, rate=rate)
+    async for chunk in comm.stream():
+        if chunk["type"] == "audio":
+            audio += chunk["data"]
+        elif chunk["type"] == "WordBoundary":
+            words.append([chunk["offset"] / 1e7, chunk["text"]])
+    out.write_bytes(bytes(audio))
+    word_times_path(out).write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+
+
+def word_times_path(audio: Path) -> Path:
+    return audio.with_suffix(".words.json")
+
+
+def word_times(audio: Path) -> list[tuple[float, str]]:
+    p = word_times_path(audio)
+    try:
+        return [(float(t), str(w)) for t, w in json.loads(p.read_text(encoding="utf-8"))]
+    except (OSError, ValueError, TypeError):
+        return []
 
 
 def _chunks(text: str, size: int = 180) -> list[str]:
@@ -54,7 +78,7 @@ def _ok(out: Path) -> bool:
     return out.exists() and out.stat().st_size > 1000 and audio_seconds(out) > 0.3
 
 
-def speak(text: str, voice: str, rate: str, out: Path, tries: int = 2, log=print) -> Path | None:
+def speak(text: str, voice: str, rate: str, out: Path, tries: int = 2, log=print, backup: bool = False) -> Path | None:
     """Writes an mp3 of the text: Edge voice first, Google voice as backup.
     Returns None (the scene then has music only) if both fail."""
     if not voice:
@@ -68,6 +92,9 @@ def speak(text: str, voice: str, rate: str, out: Path, tries: int = 2, log=print
         except Exception as e:  # network hiccups, service changes
             errors.append(f"edge: {e}")
     lang = voice.split("-")[0] or "fil"
+    if not backup:  # Google's voice is female only, so it is opt-in
+        log(f"Voice failed ({'; '.join(errors[-2:])}); this scene will have no voice")
+        return None
     try:
         google_tts(text, lang, out)
         if _ok(out):

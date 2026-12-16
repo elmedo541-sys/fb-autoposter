@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 FONTS = Path(__file__).resolve().parent / "fonts"
-NOTO = FONTS / "NotoSans.ttf"   # variable font; covers Filipino text and the peso sign
-BOLD, REGULAR = "Bold", "Regular"
+FONT_FILE = FONTS / "Montserrat.ttf"   # variable font; has the peso sign
+BOLD, REGULAR, EXTRABOLD, BLACK = "Bold", "Regular", "ExtraBold", "Black"
 FEED_SIZE = (1080, 1350)   # 4:5, the tallest size the Facebook feed shows uncropped
 
 
@@ -17,8 +18,9 @@ def hex_rgb(h: str) -> tuple[int, int, int]:
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))  # type: ignore[return-value]
 
 
+@lru_cache(maxsize=128)
 def font(weight: str, size: int) -> ImageFont.FreeTypeFont:
-    f = ImageFont.truetype(str(NOTO), size)
+    f = ImageFont.truetype(str(FONT_FILE), size)
     f.set_variation_by_name(weight)
     return f
 

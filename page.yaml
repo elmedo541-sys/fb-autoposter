@@ -35,13 +35,13 @@ max_hashtags: 5
 # (Daily rotation. Use only: image, reel, text)
 formats: [reel, image, reel, text]
 
-# Reels: cartoon story nga naay scenes, boses ug subtitle
-reel_scenes: 6
-# Boses (libre): fil-PH-BlessicaNeural (babaye) o fil-PH-AngeloNeural (lalaki).
-# English: en-US-AriaNeural / en-US-GuyNeural. Ibutang "" para walay boses.
-voice: "fil-PH-BlessicaNeural"
-voice_rate: "+5%"        # kapaspas sa pagsulti, e.g. "-10%" mas hinay, "+10%" mas paspas
-music_volume: 0.12       # kusog sa background music (0 hangtod 1) kung naay mp3 sa music/
+# Reels: cartoon nga istorya (hook -> problema -> RULE #1-3 -> pagsulay -> resulta -> aral -> i-share)
+reel_beats: 26          # gidaghanon sa eksena; 26 = mga 1.5 minutos
+
+# Boses (libre, Microsoft Edge): fil-PH-AngeloNeural (lalaki) o fil-PH-BlessicaNeural (babaye)
+voice: "fil-PH-AngeloNeural"
+voice_rate: "+8%"       # kapaspas sa pagsulti: "-10%" mas hinay, "+15%" mas paspas
+music_volume: 0         # 0 = boses ra, walay music
 
 # Kolor: [background 1, background 2, accent]  (from your cover photo)
 colors: ["#1F2A44", "#0F4C81", "#FFC93C"]

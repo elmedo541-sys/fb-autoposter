@@ -28,11 +28,12 @@ class PageConfig:
     call_to_action: str = ""
     max_hashtags: int = 5
     formats: list[str] = field(default_factory=lambda: ["image", "reel", "text"])
-    reel_scenes: int = 6
-    voice: str = "fil-PH-BlessicaNeural"   # free Microsoft Edge voice; fil-PH-AngeloNeural = male
+    reel_beats: int = 26
+    voice: str = "fil-PH-AngeloNeural"   # free Microsoft Edge voice (male); fil-PH-BlessicaNeural = female
     voice_rate: str = "+0%"
-    music_volume: float = 0.12
-    # old settings from version 1, still accepted so an old page.yaml keeps working
+    music_volume: float = 0.0
+    # old settings from earlier versions, still accepted so an old page.yaml keeps working
+    reel_scenes: int | None = None
     reel_slides: int | None = None
     seconds_per_slide: float | None = None
     colors: list[str] = field(default_factory=lambda: ["#0F172A", "#1E3A8A", "#F59E0B"])
@@ -64,10 +65,8 @@ def load_page_config(path: Path | None = None) -> PageConfig:
     bad = [f for f in cfg.formats if f not in FORMATS]
     if bad or not cfg.formats:
         raise ConfigError(f"page.yaml: formats must be a list using only {FORMATS}")
-    if "reel_scenes" not in data and cfg.reel_slides:
-        cfg.reel_scenes = cfg.reel_slides + 1
-    if not 3 <= cfg.reel_scenes <= 10:
-        raise ConfigError("page.yaml: reel_scenes must be 3-10")
+    if not 8 <= cfg.reel_beats <= 45:
+        raise ConfigError("page.yaml: reel_beats must be 8-45")
     if not 0 <= cfg.music_volume <= 1:
         raise ConfigError("page.yaml: music_volume must be between 0 and 1")
     return cfg

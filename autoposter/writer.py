@@ -24,35 +24,55 @@ IMAGE_PROPS = {
     "subtext": {"type": "STRING", "description": "Small text under the headline, max 20 words"},
     "background_query": {"type": "STRING", "description": "2-4 English words to search a stock photo"},
 }
+CHAR_ON_SCREEN = {"type": "OBJECT", "properties": {
+    "id": STR,
+    "expression": {"type": "STRING", "enum": list(cartoon.EXPRESSIONS)},
+    "pose": {"type": "STRING", "enum": list(cartoon.POSES)},
+    "prop": {"type": "STRING", "enum": list(cartoon.PROPS)},
+}, "required": ["id", "expression", "pose", "prop"]}
+
 REEL_PROPS = {
     "cast": {
         "type": "ARRAY",
-        "description": "1-3 characters of the story. Keep their look the same in every scene.",
+        "description": "2-4 characters. Their look stays the same in every beat.",
         "items": {"type": "OBJECT", "properties": {
-            "id": {"type": "STRING", "description": "short id like 'ramil'"},
+            "id": {"type": "STRING", "description": "the character's first name in lowercase, e.g. 'jun'"},
             "gender": {"type": "STRING", "enum": ["male", "female"]},
             "age": {"type": "STRING", "enum": ["child", "adult", "old"]},
             "skin": {"type": "STRING", "enum": list(cartoon.SKINS)},
             "hair": {"type": "STRING", "enum": list(cartoon.HAIR_STYLES)},
             "hat": {"type": "STRING", "enum": list(cartoon.HATS)},
-            "shirt": {"type": "STRING", "description": "shirt color as hex like #A0414B"},
+            "shirt": {"type": "STRING", "description": "shirt color as hex, e.g. #4A78B5 blue, #3C9A64 green, #E58FB0 pink, #C8504A red"},
         }, "required": ["id", "gender", "age", "skin", "hair", "hat", "shirt"]},
     },
-    "scenes": {
+    "beats": {
         "type": "ARRAY",
+        "description": "The story, one short shot per narration sentence",
         "items": {"type": "OBJECT", "properties": {
-            "background": {"type": "STRING", "enum": list(cartoon.BACKGROUNDS)},
-            "characters": {"type": "ARRAY", "description": "0-2 cast members on screen", "items": {
-                "type": "OBJECT", "properties": {
-                    "id": STR,
-                    "expression": {"type": "STRING", "enum": list(cartoon.EXPRESSIONS)},
-                    "pose": {"type": "STRING", "enum": list(cartoon.POSES)},
-                }, "required": ["id", "expression", "pose"]}},
-            "label": {"type": "STRING", "description": "Top pill label, 2-5 words, e.g. '8 TAON SA QATAR'"},
-            "label_number": {"type": "STRING", "description": "Optional 1-2 character number for the pill, or empty"},
-            "caption": {"type": "STRING", "description": "1-3 big words that hit hard, e.g. '8 TAON', '₱0 IPON'"},
-            "narration": {"type": "STRING", "description": "What the narrator says in this scene, 8-25 words"},
-        }, "required": ["background", "characters", "label", "caption", "narration"]},
+            "shot": {"type": "STRING", "enum": ["scene", "rule", "call", "ending"]},
+            "background": {"type": "STRING", "enum": [b for b in cartoon.BACKGROUNDS if b not in ("wood", "red_house")]},
+            "characters": {"type": "ARRAY", "items": CHAR_ON_SCREEN, "description": "0-4 cast members on screen"},
+            "closeup": {"type": "BOOLEAN", "description": "one big character for an emotional line"},
+            "speaker": {"type": "STRING", "description": "id of the character whose mouth moves and who owns the bubble"},
+            "bubble": {"type": "STRING", "description": "speech bubble text, max 6 words, or empty"},
+            "pill": {"type": "STRING", "description": "small top label, 2-5 words, e.g. 'OFW WALANG IPON', 'EDAD: 45', 'IPON NI JUN: ₱61,000'"},
+            "pill_icon": {"type": "STRING", "enum": ["!", "₱"]},
+            "sign": {"type": "STRING", "description": "optional sign text, e.g. '1 BUWAN LANG SA PINAS', 'WELCOME HOME, JUN!'"},
+            "sign_style": {"type": "STRING", "enum": ["red", "stamp", "banner"]},
+            "rule_number": {"type": "INTEGER"},
+            "rule_title": {"type": "STRING", "description": "rule name, 2-4 words, e.g. 'MAGTABI MUNA'"},
+            "rule_visual": {"type": "STRING", "enum": ["jar", "list", "stop", "number", "none"]},
+            "jar_label": STR,
+            "jar_fill": {"type": "NUMBER", "description": "0.0-1.0 how full the savings jar is"},
+            "big_text": {"type": "STRING", "description": "big amount like '₱15,000 / BUWAN' (jar/number) or the word on the stop sign"},
+            "list_title": STR,
+            "list_items": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+                "label": STR, "amount": STR, "total": {"type": "BOOLEAN"}}, "required": ["label", "amount"]}},
+            "top_place": {"type": "STRING", "description": "call shot: place of the first character, e.g. 'SAUDI'"},
+            "bottom_place": {"type": "STRING", "description": "call shot: place of the second character, e.g. 'PINAS'"},
+            "narration": {"type": "STRING", "description": "ONE spoken sentence, 5-16 words"},
+            "highlight": {"type": "ARRAY", "items": STR, "description": "1-2 key words from the narration shown in yellow"},
+        }, "required": ["shot", "characters", "narration", "highlight"]},
     },
 }
 
@@ -92,12 +112,29 @@ def build_prompt(cfg: PageConfig, fmt: str, recent_titles: list[str], today: str
     ]
     if fmt == "reel":
         lines += [
-            f"The reel is a short animated cartoon STORY told in exactly {cfg.reel_scenes} scenes, like popular "
-            "Filipino storytelling reels: a relatable person (e.g. an OFW, a vendor, a student, a lola), a problem, "
-            "a turning point, and a lesson. The characters are fictional; never use real people's names.",
-            "Scene 1 must hook viewers in the first 3 seconds. The last scene gives the lesson and asks to follow the Page.",
-            "Narration is read aloud by a voice, so write it as natural spoken sentences, 8-25 words per scene.",
-            "Pick a background that fits each scene. Each scene shows 0-2 cast members with a fitting expression and pose.",
+            f"The reel is an animated cartoon STORY of about {cfg.reel_beats} beats (60-100 seconds), told by one "
+            "narrator, in the style of viral Filipino 'kwentong pera' reels. Each beat is ONE short spoken sentence "
+            "with one simple shot. The characters are fictional ordinary Filipinos with first names (never real people).",
+            "Follow this story flow:",
+            "1. HOOK (1-2 beats): a striking question or line that makes people stop scrolling. Use a pill naming the "
+            "story (e.g. 'OFW WALANG IPON') and, if it is a series, a stamp sign like 'PART 1'.",
+            "2. SETUP (2-4 beats): who the main character is (pill with age like 'EDAD: 45'), job, how many years, the situation.",
+            "3. PAIN (2-4 beats): the emotional low point (e.g. leaving with no one to see him off, sick child, zero savings).",
+            "4. TURNING POINT (2-3 beats): a friend or mentor speaks in speech bubbles and promises 3 things to change.",
+            "5. THREE RULES (6-9 beats): 'rule' shots RULE #1, #2, #3 with a rule_title and visuals: a savings jar that "
+            "fills up (jar_fill rising across beats, big_text like '₱15,000 / BUWAN'), a budget list with realistic peso "
+            "amounts and a total row, and a 'stop' sign (e.g. HINDI) for saying no. Repeat the same rule for 2-3 beats "
+            "when explaining it, increasing jar_fill or adding list items.",
+            "6. TEST (3-5 beats): someone asks for money (use 'call' shots with top_place/bottom_place and bubbles); the "
+            "character says no kindly.",
+            "7. RESULT (3-4 beats): savings grow (pill like 'IPON NI JUN: ₱900,000'), a small business, homecoming "
+            "(airport_arrival with banner sign 'WELCOME HOME, JUN!'), family happy.",
+            "8. LESSON (1-2 beats): one memorable line, closeup.",
+            "9. ENDING (1-2 beats): shot 'ending' asking to share and follow the Page; may tease the next part.",
+            "Narration: natural spoken sentences that a voice reads aloud, punchy and emotional, no stage directions. "
+            "Keep peso amounts realistic. Use the same character ids from cast everywhere.",
+            "Pick backgrounds that fit: saudi for the Middle East, airport_departure/airport_arrival, room for inside the "
+            "house, block_house for an unfinished house, karinderya/sari_sari/market for business, grass for outdoors.",
         ]
     if cfg.call_to_action:
         lines.append(f"End the caption with this call to action, adapted naturally: {cfg.call_to_action}")
@@ -138,36 +175,74 @@ def _s(v) -> str:
     return str(v or "").strip()
 
 
-def clean_scenes(raw: dict, cfg: PageConfig) -> tuple[list[dict], list[dict]]:
+SHOTS = ("scene", "rule", "call", "ending")
+
+
+def _choice(v, options, default):
+    return v if v in options else default
+
+
+def clean_beats(raw: dict, cfg: PageConfig) -> tuple[list[dict], list[dict]]:
     cast = []
-    for c in raw.get("cast", [])[:3]:
+    for c in raw.get("cast", [])[:5]:
         cid = re.sub(r"\W", "", _s(c.get("id")).lower()) or f"c{len(cast)}"
         shirt = _s(c.get("shirt"))
         cast.append({"id": cid, "gender": _s(c.get("gender")), "age": _s(c.get("age")),
                      "skin": _s(c.get("skin")), "hair": _s(c.get("hair")), "hat": _s(c.get("hat")),
-                     "shirt": shirt if re.fullmatch(r"#[0-9a-fA-F]{6}", shirt) else "#A0414B"})
+                     "shirt": shirt if re.fullmatch(r"#[0-9a-fA-F]{6}", shirt) else "#4A78B5"})
     ids = {c["id"] for c in cast}
-    scenes = []
-    for sc in raw.get("scenes", [])[: cfg.reel_scenes]:
-        narration = _s(sc.get("narration"))
+    beats = []
+    for b in raw.get("beats", [])[:45]:
+        narration = _s(b.get("narration"))
         if not narration:
             continue
         chars = []
-        for ch in sc.get("characters", [])[:2]:
+        for ch in b.get("characters", [])[:4]:
             cid = re.sub(r"\W", "", _s(ch.get("id")).lower())
             if cid in ids and cid not in [c["id"] for c in chars]:
-                chars.append({"id": cid, "expression": _s(ch.get("expression")), "pose": _s(ch.get("pose"))})
-        scenes.append({
-            "background": sc.get("background") if sc.get("background") in cartoon.BACKGROUNDS else "city_street",
+                chars.append({"id": cid, "expression": _choice(ch.get("expression"), cartoon.EXPRESSIONS, "neutral"),
+                              "pose": _choice(ch.get("pose"), cartoon.POSES, "stand"),
+                              "prop": _choice(ch.get("prop"), cartoon.PROPS, "none")})
+        items = []
+        for it in (b.get("list_items") or [])[:7]:
+            if _s(it.get("label")):
+                items.append({"label": _s(it.get("label"))[:28], "amount": _s(it.get("amount"))[:14],
+                              "total": bool(it.get("total"))})
+        try:
+            fill = float(b.get("jar_fill") or 0.5)
+        except (TypeError, ValueError):
+            fill = 0.5
+        try:
+            rule_no = int(b.get("rule_number") or 1)
+        except (TypeError, ValueError):
+            rule_no = 1
+        beats.append({
+            "shot": _choice(b.get("shot"), SHOTS, "scene"),
+            "background": _choice(b.get("background"), cartoon.BACKGROUNDS, "grass"),
             "characters": chars,
-            "label": _s(sc.get("label"))[:40],
-            "label_number": _s(sc.get("label_number"))[:2],
-            "caption": _s(sc.get("caption"))[:40],
+            "closeup": bool(b.get("closeup")) and len(chars) == 1,
+            "speaker": re.sub(r"\W", "", _s(b.get("speaker")).lower()),
+            "bubble": _s(b.get("bubble"))[:60],
+            "pill": _s(b.get("pill"))[:36],
+            "pill_icon": _choice(b.get("pill_icon"), ("!", "₱"), "!"),
+            "sign": _s(b.get("sign"))[:36],
+            "sign_style": _choice(b.get("sign_style"), ("red", "stamp", "banner"), "red"),
+            "rule_number": max(1, min(rule_no, 9)),
+            "rule_title": _s(b.get("rule_title"))[:28],
+            "rule_visual": _choice(b.get("rule_visual"), ("jar", "list", "stop", "number", "none"), "none"),
+            "jar_label": _s(b.get("jar_label"))[:10] or "IPON",
+            "jar_fill": max(0.0, min(1.0, fill)),
+            "big_text": _s(b.get("big_text"))[:24],
+            "list_title": _s(b.get("list_title"))[:30],
+            "list_items": items,
+            "top_place": _s(b.get("top_place"))[:16],
+            "bottom_place": _s(b.get("bottom_place"))[:16],
             "narration": narration,
+            "highlight": [_s(h) for h in (b.get("highlight") or [])[:3] if _s(h)],
         })
-    if len(scenes) < 3:
-        raise WriterError("Gemini answer has fewer than 3 reel scenes")
-    return cast, scenes
+    if len(beats) < 6:
+        raise WriterError("Gemini answer has fewer than 6 story beats")
+    return cast, beats
 
 
 def clean_post(raw: dict, cfg: PageConfig, fmt: str = "image") -> dict:
@@ -190,7 +265,7 @@ def clean_post(raw: dict, cfg: PageConfig, fmt: str = "image") -> dict:
         if not post["headline"]:
             raise WriterError("Gemini answer is missing 'headline'")
     elif fmt == "reel":
-        post["cast"], post["scenes"] = clean_scenes(raw, cfg)
+        post["cast"], post["beats"] = clean_beats(raw, cfg)
     return post
 
 

@@ -12,7 +12,7 @@ avoid: ["sobra ka gory nga detalye", "pulitika"]
 call_to_action: "I-follow para sa sunod nga sugilanon"
 max_hashtags: 5
 formats: [reel, image, reel, text]
-reel_scenes: 7
+reel_beats: 24
 voice: "fil-PH-AngeloNeural"
 voice_rate: "-5%"
 colors: ["#0B1320", "#2B1B3D", "#E9B44C"]

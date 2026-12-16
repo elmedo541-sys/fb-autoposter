@@ -4,7 +4,7 @@ Usa ka agent nga **mo-post sa imong Facebook Page adlaw-adlaw, awtomatik, ug LIB
 
 Kada adlaw:
 1. **Gemini AI** (libre) mosulat og bag-ong post: caption, hashtags, ug text para sa litrato o reel. Dili niya usbon ang mga ideya nga na-post na (gina-save sa `history.json`).
-2. Mohimo siya og **litrato** (1080×1350) o **cartoon story reel** (1080×1920, 30–60 segundos): mga eksena nga naay cartoon nga karakter, background (Qatar, probinsya, balay, tindahan, airport...), label sa ibabaw, dakong dalag nga caption, subtitle sa ubos, ug **boses nga nagsugilon** (libre nga Filipino voice). Kung naay Pexels key, ang litrato nga post mogamit og libre nga stock photo isip background.
+2. Mohimo siya og **litrato** (1080×1350) o **cartoon story reel** (1080×1920, mga 1–1.5 minutos) sa style sa imong "OFW Walang Ipon" reels: gagmay nga cartoon nga karakter, puti nga caption sa ubos nga 2–3 ka pulong matag higayon (dalag ang importante), speech bubbles, tawag nga split screen (SAUDI / PINAS), RULE #1–3 nga naay ipon jar, budget list ug HINDI sign, ug ending nga I-SHARE / I-FOLLOW. **Lalaki nga boses** ang nagsugilon (libre). Flow sa istorya: hook → problema → tambag → 3 ka rules → pagsulay → resulta → aral → i-share.
 3. Mo-post sa imong Page pinaagi sa **Facebook Graph API** (libre).
 4. **GitHub Actions** (libre) ang modagan ani kada adlaw, bisan patay imong computer.
 
@@ -106,9 +106,11 @@ Tanan naa sa **`page.yaml`** (sa GitHub, i-click ang file → lapis nga icon →
 - `"0 11 * * *"` = 7:00 PM
 Pwede magbutang og daghang `- cron:` lines. Ang GitHub usahay malangan og pipila ka minuto.
 
-**Boses sa reels:** `voice` sa `page.yaml`. Libre nga Microsoft Edge voice (`fil-PH-BlessicaNeural` babaye, `fil-PH-AngeloNeural` lalaki). Kung dili magamit, mo-backup siya sa Google voice. Walay Bisaya nga voice, so ang Filipino voice ang mobasa bisan Bisaya ang text.
+**Boses sa reels:** `voice` sa `page.yaml`. Libre nga Microsoft Edge voice: `fil-PH-AngeloNeural` (lalaki, default) o `fil-PH-BlessicaNeural` (babaye). `voice_rate` para sa kapaspas.
 
-**Music sa reels:** ibutang ang libre nga `.mp3` (YouTube Audio Library o Pixabay Music) sa `music/` folder; hinay ra siya sa likod sa boses (`music_volume`).
+**Gitas-on sa reel:** `reel_beats` (26 ≈ 1.5 minutos).
+
+**Music (optional):** boses ra ang default. Kung gusto og music, ibutang ang libre nga `.mp3` sa `music/` folder ug ibutang `music_volume: 0.1`.
 
 ## Kung naay problema
 
@@ -121,7 +123,7 @@ Ablihi ang failed run sa **Actions** → ang pula nga step → basaha ang `ERROR
 
 ## Limitasyon (tinuod nga sitwasyon)
 
-- Ang cartoon sa reels kay gi-drawing sa code (simple flat style, nagbuhi-buhi, mo-blink, mo-lihok ang baba samtang nagsulti). Dili ni AI-generated nga video kay ang AI video generators dili libre.
+- Ang cartoon sa reels kay gi-drawing sa code (flat style, mo-blink, mo-lihok ang baba sa nagsulti, mo-pop ang text). Dili ni AI-generated nga video kay ang AI video generators dili libre.
 - Ang Gemini free tier naay daily limit, pero 1–3 ka post kada adlaw layo pa kaayo sa limit. Sa free tier, basin gamiton sa Google ang imong prompts para sa training (walay personal nga data sa imong prompts).
 - Basaha usahay ang mga post. Ang AI usahay masayop, labi na sa numero o petsa.
 

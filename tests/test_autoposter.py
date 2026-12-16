@@ -13,25 +13,37 @@ POST = {
     "title": "₱20 a day challenge", "caption": "Kaya mo 'to! 💪", "hashtags": ["ipon", "#Ipon", "#pera tips"],
     "headline": "Ang ₱20 kada araw ay ₱7,300 sa isang taon", "subtext": "Disiplina lang.",
     "background_query": "coins jar",
-    "cast": [{"id": "Ramil", "gender": "male", "age": "adult", "skin": "medium", "hair": "short",
-              "hat": "hard_hat", "shirt": "#A0414B"},
+    "cast": [{"id": "Jun", "gender": "male", "age": "adult", "skin": "medium", "hair": "bowl",
+              "hat": "none", "shirt": "#4A78B5"},
              {"id": "lisa", "gender": "female", "age": "adult", "skin": "light", "hair": "long",
               "hat": "none", "shirt": "not-a-color"}],
-    "scenes": [
-        {"background": "desert_city", "characters": [{"id": "ramil", "expression": "worried", "pose": "stand"}],
-         "label": "8 taon sa Qatar", "label_number": "8", "caption": "8 taon", "narration": "Si Ramil ay OFW. 🤔"},
-        {"background": "moon_base", "characters": [{"id": "ghost", "expression": "happy", "pose": "wave"}],
-         "label": "", "caption": "₱0", "narration": "Walang ipon."},
-        {"background": "home", "characters": [{"id": "ramil", "expression": "x", "pose": "y"},
-                                               {"id": "lisa", "expression": "happy", "pose": "wave"}],
-         "label": "Aral", "caption": "Ipon muna", "narration": "Ipon muna bago gastos."},
-        {"background": "home", "characters": [], "label": "", "caption": "", "narration": ""},
+    "beats": [
+        {"shot": "scene", "background": "block_house", "characters": [{"id": "jun", "expression": "sad", "pose": "stand", "prop": "box"}],
+         "pill": "OFW walang ipon", "sign": "Part 1", "sign_style": "stamp", "narration": "Naaalala mo pa ba si Jun? 🤔", "highlight": ["Jun"]},
+        {"shot": "teleport", "background": "moon_base", "characters": [{"id": "ghost", "expression": "happy", "pose": "wave", "prop": "none"}],
+         "narration": "Sampung taon sa Saudi.", "highlight": []},
+        {"shot": "rule", "rule_number": "2", "rule_title": "Budget", "rule_visual": "list", "list_title": "Budget ng padala",
+         "list_items": [{"label": "Pagkain", "amount": "₱15,000"}, {"label": "Kabuuan", "amount": "₱15,000", "total": True}],
+         "characters": [], "narration": "Rule number two, hatiin ang padala.", "highlight": ["hatiin"]},
+        {"shot": "rule", "rule_number": 1, "rule_title": "Magtabi muna", "rule_visual": "jar", "jar_fill": 7, "big_text": "₱15,000 / buwan",
+         "characters": [], "narration": "Magtabi muna bago gumastos.", "highlight": ["magtabi"]},
+        {"shot": "call", "top_place": "Saudi", "bottom_place": "Pinas", "speaker": "lisa", "bubble": "Jun, pautang naman!",
+         "characters": [{"id": "jun", "expression": "worried", "pose": "stand", "prop": "phone"},
+                        {"id": "lisa", "expression": "happy", "pose": "stand", "prop": "phone"}],
+         "narration": "Tumawag ang pinsan niya.", "highlight": ["tumawag"]},
+        {"shot": "rule", "rule_number": 3, "rule_title": "Tumanggi", "rule_visual": "stop", "big_text": "HINDI",
+         "characters": [{"id": "lisa", "expression": "sad", "pose": "stand", "prop": "none"}], "narration": "Matutong tumanggi.", "highlight": []},
+        {"shot": "scene", "background": "room", "closeup": True, "characters": [{"id": "jun", "expression": "surprised", "pose": "stand", "prop": "none"}],
+         "narration": "Ang mahalaga, may natitira.", "highlight": ["natitira"]},
+        {"shot": "ending", "characters": [{"id": "jun", "expression": "happy", "pose": "wave", "prop": "suitcase"}],
+         "sign": "Abangan ang part 2!", "sign_style": "banner", "narration": "I-share mo ito!", "highlight": ["i-share"]},
+        {"shot": "scene", "characters": [], "narration": ""},
     ],
 }
 
 
 def cfg(**kw):
-    base = dict(page_name="Test Page", topic="money tips", reel_scenes=6)
+    base = dict(page_name="Test Page", topic="money tips", reel_beats=20)
     base.update(kw)
     return PageConfig(**base)
 
@@ -73,34 +85,37 @@ def test_clean_post_normalises_hashtags():
     assert "scenes" not in p and p["headline"]
 
 
-def test_clean_reel_scenes():
+def test_clean_reel_beats():
     p = writer.clean_post(POST, cfg(), "reel")
-    assert [c["id"] for c in p["cast"]] == ["ramil", "lisa"]
-    assert p["cast"][1]["shirt"] == "#A0414B"           # bad color replaced
-    assert len(p["scenes"]) == 3                         # empty narration dropped
-    assert p["scenes"][1]["background"] == "city_street"  # unknown background replaced
-    assert p["scenes"][1]["characters"] == []             # unknown cast member dropped
-    with pytest.raises(writer.WriterError, match="fewer than 3"):
-        writer.clean_post(dict(POST, scenes=POST["scenes"][:2]), cfg(), "reel")
+    assert [c["id"] for c in p["cast"]] == ["jun", "lisa"]
+    assert p["cast"][1]["shirt"] == "#4A78B5"            # bad color replaced
+    assert len(p["beats"]) == 8                           # empty narration dropped
+    b = p["beats"][1]
+    assert (b["shot"], b["background"], b["characters"]) == ("scene", "grass", [])  # unknown values replaced
+    assert p["beats"][2]["rule_number"] == 2 and p["beats"][2]["list_items"][1]["total"] is True
+    assert p["beats"][3]["jar_fill"] == 1.0
+    assert p["beats"][6]["closeup"] is True
+    with pytest.raises(writer.WriterError, match="fewer than 6"):
+        writer.clean_post(dict(POST, beats=POST["beats"][:3]), cfg(), "reel")
 
 
 def test_reel_schema_uses_cartoon_options():
     sch = writer.schema_for("reel")["properties"]
-    assert "scenes" in sch and "headline" not in sch
-    assert sch["scenes"]["items"]["properties"]["background"]["enum"][0] == "desert_city"
+    assert "beats" in sch and "headline" not in sch
+    beat = sch["beats"]["items"]["properties"]
+    assert "saudi" in beat["background"]["enum"] and "wood" not in beat["background"]["enum"]
+    assert beat["shot"]["enum"] == ["scene", "rule", "call", "ending"]
+
+
+def test_reel_prompt_has_story_flow():
+    prompt = writer.build_prompt(cfg(), "reel", [], "2026-12-16")
+    assert "THREE RULES" in prompt and "HOOK" in prompt and "about 20 beats" in prompt
 
 
 def test_old_page_yaml_keys_still_work(tmp_path):
     p = tmp_path / "page.yaml"
-    p.write_text("page_name: a\ntopic: b\nreel_slides: 5\nseconds_per_slide: 4.5\n")
-    assert load_page_config(p).reel_scenes == 6
-
-
-def test_prompt_contains_rules_story_and_history():
-    c = cfg(story_list=["Maria Makiling", "Bakunawa"], language="Bisaya")
-    prompt = writer.build_prompt(c, "reel", ["Maria Makiling legend"], "2026-12-15")
-    assert "Bisaya" in prompt and "Bakunawa" in prompt and "Do NOT repeat" in prompt
-    assert "Today's subject: Maria Makiling" not in prompt
+    p.write_text("page_name: a\ntopic: b\nreel_slides: 5\nseconds_per_slide: 4.5\nreel_scenes: 6\n")
+    assert load_page_config(p).reel_beats == 26
 
 
 class FakeResp:
@@ -126,7 +141,7 @@ def test_write_post_falls_back_to_next_model(monkeypatch):
 
     monkeypatch.setattr(writer.requests, "post", fake_post)
     p = writer.write_post(cfg(), "reel", "KEY", "gemini-old", [], "2026-12-15", retries=1, sleep=lambda s: None)
-    assert p["title"] == POST["title"] and p["scenes"]
+    assert p["title"] == POST["title"] and p["beats"]
     names = [u.split("/models/")[1].split(":")[0] for u in calls]
     # retired model: no retry; 429: retried once; then the next free model
     assert names == ["gemini-old", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash"]
@@ -157,26 +172,35 @@ def _probe(path):
     return json.loads(probe.stdout)
 
 
-def test_story_reel_with_voice_and_music(tmp_path):
+def test_story_reel_with_voice(tmp_path):
     from autoposter.video import make_reel
     post = writer.clean_post(POST, cfg(), "reel")
-    music = tmp_path / "music"
-    music.mkdir()
-    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=f=440:d=2", str(music / "m.mp3")], check=True)
 
     def fake_tts(text, voice, rate, out, log=print):
-        if "Walang" in text:
-            return None  # one scene's voice fails: it must still get its length from the words
+        if "Saudi" in text:
+            return None  # one beat's voice fails: it must still get its length from the words
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=f=220:d=1.5", str(out)], check=True)
         return out
 
-    out = make_reel(post, tmp_path, voice="fil-PH-BlessicaNeural", music_dir=music, log=lambda *_: None, tts=fake_tts)
+    out = make_reel(post, tmp_path, voice="fil-PH-AngeloNeural", log=lambda *_: None, tts=fake_tts)
     info = _probe(out)
     v = [s for s in info["streams"] if s["codec_name"] == "h264"][0]
     assert (v["width"], v["height"]) == (1080, 1920)
     assert any(s["codec_name"] == "aac" for s in info["streams"])
-    # 2 voiced scenes of max(2.5, 1.5+0.6)=2.5s + one unvoiced scene of 2.5s
-    assert abs(float(info["format"]["duration"]) - 7.5) < 0.3
+    # 7 voiced beats of 1.5+0.2s, one unvoiced beat of max(1.3, 4/2.6+0.2)
+    expected = 7 * 1.7 + max(1.3, 4 / 2.6 + 0.2)
+    assert abs(float(info["format"]["duration"]) - expected) < 0.3
+
+
+def test_captions_follow_voice_word_times():
+    from autoposter.video import chunk_times, chunk_words
+    chunks = chunk_words("Naaalala mo pa ba si Jun? Sampung taon sa Saudi.")
+    assert [" ".join(c) for c in chunks] == ["Naaalala mo pa", "ba si Jun?", "Sampung taon sa", "Saudi."]
+    times = [(0.1, "Naaalala"), (0.6, "mo"), (0.8, "pa"), (1.0, "ba"), (1.2, "si"), (1.4, "Jun"),
+             (2.0, "Sampung"), (2.4, "taon"), (2.7, "sa"), (2.9, "Saudi")]
+    assert chunk_times(chunks, 3.5, times) == [0.1, 1.0, 2.0, 2.9]
+    prop = chunk_times(chunks, 3.5, [])
+    assert prop[0] == 0 and prop == sorted(prop) and prop[-1] < 3.5
 
 
 def test_cartoon_draws_every_option():
@@ -184,9 +208,11 @@ def test_cartoon_draws_every_option():
     for bg in cartoon.BACKGROUNDS:
         assert cartoon.background(bg).size == (1080, 1920)
     for i, e in enumerate(cartoon.EXPRESSIONS):
-        spr = cartoon.character_sprite({"gender": "female" if i % 2 else "male", "hat": cartoon.HATS[i % 5],
-                                        "age": ("child", "adult", "old")[i % 3]}, e, cartoon.POSES[i % 4], i % 2 == 0, i % 3 == 0)
+        spr = cartoon.character_sprite({"gender": "female" if i % 2 else "male", "hat": cartoon.HATS[i % 3],
+                                        "hair": cartoon.HAIR_STYLES[i % 6], "age": ("child", "adult", "old")[i % 3]},
+                                       e, cartoon.POSES[i % 5], cartoon.PROPS[i % 5], i % 2 == 0, i % 3 == 0)
         assert spr.mode == "RGBA" and spr.getbbox()
+    assert cartoon.caption(["₱900,000", "LANG"], {"₱900000"}).getbbox()
 
 
 def test_voice_falls_back_to_google(tmp_path, monkeypatch):
@@ -201,7 +227,8 @@ def test_voice_falls_back_to_google(tmp_path, monkeypatch):
 
     monkeypatch.setattr(voice, "_speak", broken)
     monkeypatch.setattr(voice, "google_tts", fake_google)
-    assert voice.speak("Kumusta", "fil-PH-BlessicaNeural", "+0%", tmp_path / "v.mp3", log=lambda *_: None)
+    assert voice.speak("Kumusta", "fil-PH-BlessicaNeural", "+0%", tmp_path / "v.mp3", log=lambda *_: None, backup=True)
+    assert voice.speak("Kumusta", "fil-PH-AngeloNeural", "+0%", tmp_path / "w.mp3", log=lambda *_: None) is None
     assert voice._chunks("a " * 200, 50)[0] == ("a " * 25).strip()
 
 
