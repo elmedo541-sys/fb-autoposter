@@ -70,4 +70,12 @@ jobs:
           git config user.name "autoposter-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add history.json
-          git diff --cached --quiet || (git commit -m "Posted $(date -u +%F)" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Posted $(date -u +%F)"
+          # someone (you) may have changed the repo while the post was being made: catch up, then push
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::warning::The post was published, but history.json could not be saved."
