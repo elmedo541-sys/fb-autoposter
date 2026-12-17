@@ -33,7 +33,7 @@ max_hashtags: 5
 
 # Rotation kada adlaw: image -> reel -> text -> image ...
 # (Daily rotation. Use only: image, reel, text)
-formats: [reel, image, reel, text]
+formats: [reel]
 
 # Reels: cartoon nga istorya (hook -> problema -> RULE #1-3 -> pagsulay -> resulta -> aral -> i-share)
 reel_beats: 26          # gidaghanon sa eksena; 26 = mga 1.5 minutos
