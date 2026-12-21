@@ -104,8 +104,8 @@ def test_long_narration_is_split_and_ending_added():
     raw["beats"][0] = dict(raw["beats"][0], narration="Naaalala mo pa ba si Jun, ang OFW sa Saudi na walang naipon? "
                            "Sampung taon siyang nagtrabaho doon, pero pag-uwi niya, wala siyang kahit isang piso sa bangko.")
     p = writer.clean_post(raw, cfg(), "reel")
-    assert p["beats"][0]["narration"].endswith("naipon?") and p["beats"][0]["sign"] == "Part 1"
-    assert p["beats"][1]["sign"] == "" and len(p["beats"][1]["narration"].split()) <= 18
+    assert p["beats"][0]["narration"].endswith("naipon?") and p["beats"][0]["sign"] == ""  # AI's "Part 1" removed
+    assert len(p["beats"][1]["narration"].split()) <= 18
     assert p["beats"][-1]["shot"] == "ending"
     raw2 = dict(POST, beats=[b for b in POST["beats"] if b.get("shot") != "rule"] * 2)
     with pytest.raises(writer.WriterError, match="no RULE"):
@@ -373,7 +373,7 @@ def sandbox(tmp_path, monkeypatch):
 def test_dry_run_makes_files_but_posts_nothing(sandbox, monkeypatch):
     monkeypatch.setattr(main, "FacebookPage", lambda *a: pytest.fail("must not touch Facebook"))
     r = main.run(dry_run=True, today=dt.date(2026, 12, 15), log=lambda *_: None)
-    out = sandbox / "output" / "2026-12-15-image"
+    out = next((sandbox / "output").glob("2026-12-15-*-image"))
     assert (out / "post.jpg").exists() and (out / "caption.txt").read_text().startswith("Kaya mo")
     assert r["post_id"] is None and not (sandbox / "history.json").exists()
 

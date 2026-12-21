@@ -32,6 +32,11 @@ class PageConfig:
     voice: str = "fil-PH-AngeloNeural"   # free Microsoft Edge voice (male); fil-PH-BlessicaNeural = female
     voice_rate: str = "+0%"
     music_volume: float = 0.0
+    series_parts: int = 3          # each story is told in this many parts (1 = complete story each time)
+    story_characters: list[str] = field(default_factory=list)   # empty = built-in list (series.py)
+    story_lessons: list[str] = field(default_factory=list)      # empty = built-in list (series.py)
+    tiktok: str = "off"            # off | inbox (draft in TikTok inbox) | direct (public post, needs TikTok audit)
+    tiktok_ai_label: bool = True   # mark TikTok videos as AI-generated
     # old settings from earlier versions, still accepted so an old page.yaml keeps working
     reel_scenes: int | None = None
     reel_slides: int | None = None
@@ -65,6 +70,10 @@ def load_page_config(path: Path | None = None) -> PageConfig:
     bad = [f for f in cfg.formats if f not in FORMATS]
     if bad or not cfg.formats:
         raise ConfigError(f"page.yaml: formats must be a list using only {FORMATS}")
+    if not 1 <= cfg.series_parts <= 5:
+        raise ConfigError("page.yaml: series_parts must be 1-5")
+    if cfg.tiktok not in ("off", "inbox", "direct"):
+        raise ConfigError("page.yaml: tiktok must be off, inbox or direct")
     if not 8 <= cfg.reel_beats <= 45:
         raise ConfigError("page.yaml: reel_beats must be 8-45")
     if not 0 <= cfg.music_volume <= 1:

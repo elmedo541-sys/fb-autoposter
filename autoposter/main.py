@@ -8,7 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import stock
+from . import series, stock, tiktok
 from .config import FORMATS, ROOT, ConfigError, load_page_config, load_secrets
 from .facebook import FacebookError, FacebookPage
 from .render import render_feed_image
@@ -52,12 +52,16 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
         page = FacebookPage(secrets.fb_page_id, secrets.fb_page_token, secrets.graph_version)
         log(f"Facebook token OK for Page: {page.whoami()['name']}")
 
+    plan = series.plan_next(history, cfg) if fmt == "reel" else None
+    if plan:
+        log(f"Story: {plan['series'] or 'NEW'} part {plan['part']}/{plan['parts']}"
+            + (f" | {plan['character']} | {plan['lesson']}" if not plan['series'] else ""))
     post = write_post(cfg, fmt, secrets.gemini_api_key, secrets.gemini_model,
-                      [h["title"] for h in history], today.isoformat())
+                      [h["title"] for h in history], today.isoformat(), plan=plan)
     caption = full_caption(post)
     log(f"Idea: {post['title']}")
 
-    workdir = OUTPUT / f"{today.isoformat()}-{fmt}"
+    workdir = OUTPUT / f"{today.isoformat()}-{dt.datetime.now(PH_TZ):%H%M}-{fmt}"
     if workdir.exists():
         shutil.rmtree(workdir)
     workdir.mkdir(parents=True)
@@ -75,20 +79,38 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
         log(f"Made {media.relative_to(ROOT)}")
 
     result = {"date": today.isoformat(), "format": fmt, "title": post["title"], "post_id": None}
+    if fmt == "reel":
+        result.update({k: post.get(k) for k in ("series", "part", "parts", "character", "lesson", "summary", "cast")})
     if dry_run:
         log(f"Dry run: nothing posted. Look in {workdir.relative_to(ROOT)}")
         return result
 
     assert page is not None
-    if fmt == "text":
-        result["post_id"] = page.post_text(caption)
-    elif fmt == "image":
-        result["post_id"] = page.post_photo(media, caption)
-    else:
-        result["post_id"] = page.post_reel(media, caption)
-    log(f"Posted! id {result['post_id']}")
-    history.append(result)
-    save_history(history)
+    errors: list[Exception] = []
+    try:
+        if fmt == "text":
+            result["post_id"] = page.post_text(caption)
+        elif fmt == "image":
+            result["post_id"] = page.post_photo(media, caption)
+        else:
+            result["post_id"] = page.post_reel(media, caption)
+        log(f"Posted on Facebook! id {result['post_id']}")
+    except FacebookError as e:
+        errors.append(e)
+        log(f"ERROR: {e}")
+    if fmt == "reel" and cfg.tiktok != "off":
+        try:
+            result["tiktok_id"] = tiktok.post_from_env(media, caption, cfg.tiktok, cfg.tiktok_ai_label, log)
+            log(f"Sent to TikTok ({'posted' if cfg.tiktok == 'direct' else 'draft in your TikTok inbox'}): "
+                f"{result['tiktok_id']}")
+        except tiktok.TikTokError as e:
+            errors.append(e)
+            log(f"ERROR: {e}")
+    if result["post_id"] or result.get("tiktok_id"):
+        history.append(result)
+        save_history(history)
+    if errors:
+        raise errors[0]
     return result
 
 
@@ -106,6 +128,6 @@ def cli(argv: list[str] | None = None) -> int:
             return 0
         run(args.format, args.dry_run)
         return 0
-    except (ConfigError, WriterError, FacebookError, VideoError) as e:
+    except (ConfigError, WriterError, FacebookError, VideoError, tiktok.TikTokError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1

@@ -86,6 +86,44 @@ Human ana, **awtomatik na siya kada adlaw sa 9:00 AM** (oras sa Pilipinas).
 
 ---
 
+## TikTok (optional)
+
+Ang parehas nga reel ipadala usab sa TikTok. **Importante:** ang TikTok motugot ra og automatic nga *public* post kung i-approve (audit) nila ang imong app. Samtang wala pa, gamita ang `tiktok: "inbox"`: mosulod ang reel sa imong TikTok inbox isip draft, i-tap lang ang notification ug **Post**.
+
+**A. Paghimo og TikTok app (libre)**
+1. Adto sa https://developers.tiktok.com → log in gamit imong TikTok → **Manage apps** → **Connect an app**.
+2. Butangi og icon, ngalan, category ug description. Ibutang:
+   - Terms of Service URL: `https://github.com/IMONG-USERNAME/fb-autoposter/blob/main/TERMS.md`
+   - Privacy Policy URL: `https://github.com/IMONG-USERNAME/fb-autoposter/blob/main/PRIVACY.md`
+   - Platform: **Web**, website: `https://github.com/IMONG-USERNAME/fb-autoposter`
+3. **Add products**: **Login Kit** ug **Content Posting API**. Sa Content Posting API, i-ON ang **Direct Post**.
+4. Sa Login Kit, Redirect URI: `https://github.com/IMONG-USERNAME/fb-autoposter`
+5. Scopes: `user.info.basic`, `video.upload`, `video.publish`.
+6. Para makasulay dayon: i-click ang **Sandbox** → Create → idugang imong TikTok account sa **Target users**. Gamita ang Client key ug Client secret sa sandbox.
+7. Inig andam na: **Submit for review**. Human ma-approve, i-apply ang **Direct Post audit** sa Content Posting API page para mahimong public ang automatic post.
+
+**B. GitHub token (para ma-save ang TikTok login nga mo-renew kada adlaw)**
+1. https://github.com/settings/personal-access-tokens/new
+2. Repository access: **Only select repositories** → `fb-autoposter`
+3. Permissions → **Secrets**: **Read and write** → Generate → kopyaha.
+
+**C. Idugang sa GitHub Secrets** (Settings → Secrets and variables → Actions):
+
+| Name | Value |
+|---|---|
+| `TIKTOK_CLIENT_KEY` | Client key sa TikTok app |
+| `TIKTOK_CLIENT_SECRET` | Client secret sa TikTok app |
+| `TIKTOK_REDIRECT_URI` | `https://github.com/IMONG-USERNAME/fb-autoposter` |
+| `GH_SECRETS_TOKEN` | ang token gikan sa B |
+
+**D. I-connect ang TikTok**
+1. **Actions → Connect TikTok → Run workflow** (walay sulod).
+2. Ablihi ang run → sa **Summary** naay link. Ablihi, log in sa TikTok, **Authorize**.
+3. Mo-adto ka sa GitHub page; kopyaha ang **tibuok address** sa browser (naay `code=`).
+4. Sulod sa 5 minutos: **Run workflow** pag-usab, i-paste sa `redirected_address`. Kung "OK: TikTok connected", human na.
+
+**E.** Sa `page.yaml`, ilisi ang `tiktok: "off"` ug `tiktok: "inbox"`. Inig approve sa audit, `tiktok: "direct"`.
+
 ## Pag-update sa bag-ong version
 
 1. I-extract ang bag-ong `fb-autoposter.zip`.
