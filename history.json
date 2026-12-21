@@ -46,5 +46,37 @@
     "format": "reel",
     "title": "Ramon, OFW na Natutong Mag-ipon",
     "post_id": "1513542664055165"
+  },
+  {
+    "date": "2026-12-21",
+    "format": "reel",
+    "title": "BPO Leader na Baon sa Utang",
+    "post_id": "30002369179393261",
+    "series": "TL NA BAON SA UTANG",
+    "part": 1,
+    "parts": 3,
+    "character": "BPO team leader na baon sa utang",
+    "lesson": "paghahanda sa pagtanda: SSS, Pag-IBIG MP2",
+    "summary": "Si Dante, isang team leader sa BPO, ay nalulubog sa utang at walang naiipon para sa kanyang pagtanda. Ngunit sa tulong ng isang kaibigan, natutunan niyang harapin ang katotohanan at simulan ang tamang pagpaplano.",
+    "cast": [
+      {
+        "id": "dante",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hat": "none",
+        "shirt": "#2B4C7E"
+      },
+      {
+        "id": "mira",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#D9534F"
+      }
+    ]
   }
 ]
