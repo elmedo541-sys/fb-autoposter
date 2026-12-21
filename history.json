@@ -78,5 +78,37 @@
         "shirt": "#D9534F"
       }
     ]
+  },
+  {
+    "date": "2026-12-21",
+    "format": "reel",
+    "title": "TL Na Baon sa Utang Part 2",
+    "post_id": "1449124783645897",
+    "series": "TL NA BAON SA UTANG",
+    "part": 2,
+    "parts": 3,
+    "character": "BPO team leader na baon sa utang",
+    "lesson": "paghahanda sa pagtanda: SSS, Pag-IBIG MP2",
+    "summary": "Itinuloy ni Dante ang kanyang pagbabago sa pamamagitan ng paggawa ng budget at pagtigil sa paggamit ng credit card para sa luho. Ngunit sa gitna ng kanyang disiplina, dumating ang isang hindi inaasahang suliranin sa trabaho.",
+    "cast": [
+      {
+        "id": "dante",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hat": "none",
+        "shirt": "#2B4C7E"
+      },
+      {
+        "id": "mira",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#D9534F"
+      }
+    ]
   }
 ]
