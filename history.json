@@ -174,5 +174,37 @@
         "shirt": "#3C9A64"
       }
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "format": "reel",
+    "title": "Bagong Hakbang ni Teacher Clara",
+    "post_id": "2453486788759785",
+    "series": "GURO NA BAON SA UTANG",
+    "part": 2,
+    "parts": 3,
+    "character": "public school teacher",
+    "lesson": "pag-alis sa utang: credit card, 5-6, online lending",
+    "summary": "Si Teacher Clara ay natuto ng mga bagong alituntunin sa pananalapi mula kay Mang Robert upang unti-unting maibsan ang kanyang mga utang. Sinubukan niya ang unang pagsubok sa pagtindi ng tukso sa pagbili habang unti-unting binabago ang kanyang sistema sa pera.",
+    "cast": [
+      {
+        "id": "clara",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#2A52BE"
+      },
+      {
+        "id": "mangrobert",
+        "gender": "male",
+        "age": "old",
+        "skin": "medium",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#3C9A64"
+      }
+    ]
   }
 ]
