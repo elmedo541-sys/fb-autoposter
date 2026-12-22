@@ -142,5 +142,37 @@
         "shirt": "#D9534F"
       }
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "format": "reel",
+    "title": "Guro na Baon sa Utang",
+    "post_id": "4589153194669204",
+    "series": "GURO NA BAON SA UTANG",
+    "part": 1,
+    "parts": 3,
+    "character": "public school teacher",
+    "lesson": "pag-alis sa utang: credit card, 5-6, online lending",
+    "summary": "Si Teacher Clara ay lubog na sa utang dahil sa credit card, 5-6, at online lending para sa gastusin sa eskwela at pamilya. Dumating siya sa puntong halos wala nang maiuwing sweldo dahil direkta itong napupunta sa pambayad.",
+    "cast": [
+      {
+        "id": "clara",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#2A52BE"
+      },
+      {
+        "id": "mangrobert",
+        "gender": "male",
+        "age": "old",
+        "skin": "medium",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#3C9A64"
+      }
+    ]
   }
 ]
