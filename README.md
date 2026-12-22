@@ -148,7 +148,9 @@ Pwede magbutang og daghang `- cron:` lines. Ang GitHub usahay malangan og pipila
 
 **Gitas-on sa reel:** `reel_beats` (26 ≈ 1.5 minutos).
 
-**Music (optional):** boses ra ang default. Kung gusto og music, ibutang ang libre nga `.mp3` sa `music/` folder ug ibutang `music_volume: 0.1`.
+**Background music:** naa na'y music nga mosunod sa feeling sa story (malipayon, masulub-on, kulba, paglaum, kataw-anan, kalma). Ang agent mismo ang mohimo sa music, libre ug walay copyright. Mohinay ang music kung mostorya ang boses.
+- Mas hinay o kusog: usba ang `music_volume` sa `page.yaml` (0.15 hinay, 0.3 default, 0.45 kusog). `0` = boses ra.
+- Gusto nimo imong kaugalingong music? Ibutang ang libre nga `.mp3` sa `music/happy/`, `music/sad/`, `music/tense/`, `music/hopeful/`, `music/funny/` o `music/calm/` folder.
 
 ## Kung naay problema
 
@@ -168,4 +170,4 @@ Ablihi ang failed run sa **Actions** → ang pula nga step → basaha ang `ERROR
 ---
 
 ### English summary
-Daily Facebook Page auto-poster. Gemini (free tier, default gemini-3.5-flash-lite) writes the post, Pillow/ffmpeg render a 4:5 image or a 9:16 animated cartoon story reel with free TTS voiceover (edge-tts, Google Translate voice as backup), subtitles and optional music, and the Graph API publishes it (`/feed`, `/photos`, `/video_reels`). GitHub Actions runs it on a cron. Configure in `page.yaml`, secrets in GitHub Actions secrets. Local run: `pip install -r requirements.txt`, set env vars from `.env.example`, then `python -m autoposter --dry-run [--format reel|image|text]`, or `--check` to verify the Page token. Tests: `pytest`.
+Daily Facebook Page auto-poster. Gemini (free tier, default gemini-3.5-flash-lite) writes the post, Pillow/ffmpeg render a 4:5 image or a 9:16 animated cartoon story reel with free TTS voiceover (edge-tts, Google Translate voice as backup), subtitles and mood-matched synthesized background music (numpy, ducked under the voice; override per mood with music/<mood>/*.mp3), and the Graph API publishes it (`/feed`, `/photos`, `/video_reels`). GitHub Actions runs it on a cron. Configure in `page.yaml`, secrets in GitHub Actions secrets. Local run: `pip install -r requirements.txt`, set env vars from `.env.example`, then `python -m autoposter --dry-run [--format reel|image|text]`, or `--check` to verify the Page token. Tests: `pytest`.

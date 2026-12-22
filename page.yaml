@@ -47,7 +47,7 @@ story_lessons: []
 # Boses (libre, Microsoft Edge): fil-PH-AngeloNeural (lalaki) o fil-PH-BlessicaNeural (babaye)
 voice: "fil-PH-AngeloNeural"
 voice_rate: "+8%"       # kapaspas sa pagsulti: "-10%" mas hinay, "+15%" mas paspas
-music_volume: 0         # 0 = boses ra, walay music
+music_volume: 0.3       # background music (0 = boses ra, walay music; 0.15 = hinay; 0.45 = kusog)
 
 # TikTok: "off" = dili mo-post sa TikTok
 #         "inbox" = ang reel mosulod sa imong TikTok inbox isip draft (i-tap lang ang Post)
