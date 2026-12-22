@@ -110,5 +110,37 @@
         "shirt": "#D9534F"
       }
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "format": "reel",
+    "title": "Ang Pagbangon ni Dante",
+    "post_id": "2414990845937105",
+    "series": "TL NA BAON SA UTANG",
+    "part": 3,
+    "parts": 3,
+    "character": "BPO team leader na baon sa utang",
+    "lesson": "paghahanda sa pagtanda: SSS, Pag-IBIG MP2",
+    "summary": "Sa huling bahagi ng kwento ni Dante, nalampasan niya ang krisis sa trabaho gamit ang kanyang emergency fund. Ngayon, unti-unti na niyang nababayaran ang mga utang at mayroon na siyang matatag na ipon para sa hinaharap.",
+    "cast": [
+      {
+        "id": "dante",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hat": "none",
+        "shirt": "#2B4C7E"
+      },
+      {
+        "id": "mira",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#D9534F"
+      }
+    ]
   }
 ]
