@@ -206,5 +206,37 @@
         "shirt": "#3C9A64"
       }
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "format": "reel",
+    "title": "Ang Bagong Yugto ni Teacher Clara",
+    "post_id": "1510763471201721",
+    "series": "GURO NA BAON SA UTANG",
+    "part": 3,
+    "parts": 3,
+    "character": "public school teacher",
+    "lesson": "pag-alis sa utang: credit card, 5-6, online lending",
+    "summary": "Sa huling bahagi ng kwento, pinatunayan ni Teacher Clara na sa pamamagitan ng tamang disiplina at pag-iwas sa mga luho, unti-unti niyang nabayaran ang kanyang mga utang at nagkaroon na ng sariling ipon. Kasama ang kanyang pamilya, masaya na niyang hinarap ang bukas na may kapayapaan sa isip.",
+    "cast": [
+      {
+        "id": "clara",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#2A52BE"
+      },
+      {
+        "id": "mangrobert",
+        "gender": "male",
+        "age": "old",
+        "skin": "medium",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#3C9A64"
+      }
+    ]
   }
 ]
