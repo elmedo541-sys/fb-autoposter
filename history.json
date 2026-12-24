@@ -302,5 +302,37 @@
         "shirt": "#D97706"
       }
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "format": "reel",
+    "title": "Ang Bagong Yugto ni Teacher Elena",
+    "post_id": "1217817200780183",
+    "series": "GURO NA MAUBOS ANG RETIRO",
+    "part": 3,
+    "parts": 3,
+    "character": "retiradong guro",
+    "lesson": "pagtanggi sa pautang ng kamag-anak",
+    "summary": "Sa huling bahagi ng kwento, pinatunayan ni Elena na kaya niyang buhayin ang sarili at palaguin ang natitirang ipon sa tulong ng disiplina. Matapos matutong tumanggi nang maayos, unti-unti niyang nabuo ang kanyang emergency fund at nakapagsimula ng maliit na negosyo.",
+    "cast": [
+      {
+        "id": "elena",
+        "gender": "female",
+        "age": "old",
+        "skin": "medium",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#4A6FA5"
+      },
+      {
+        "id": "carlos",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hat": "none",
+        "shirt": "#D97706"
+      }
+    ]
   }
 ]
