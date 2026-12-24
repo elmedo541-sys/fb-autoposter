@@ -270,5 +270,37 @@
         "shirt": "#D97706"
       }
     ]
+  },
+  {
+    "date": "2026-12-24",
+    "format": "reel",
+    "title": "Aral sa Retiro",
+    "post_id": "2130432127634815",
+    "series": "GURO NA MAUBOS ANG RETIRO",
+    "part": 2,
+    "parts": 3,
+    "character": "retiradong guro",
+    "lesson": "pagtanggi sa pautang ng kamag-anak",
+    "summary": "Ito ang ikalawang bahagi kung saan sinimulan ni Elena ang kanyang mga bagong alituntunin sa paghawak ng pera matapos maubos ang kanyang retirement pay. Subaybayan kung paano niya hinarap ang bagong pagsubok sa pagtulong.",
+    "cast": [
+      {
+        "id": "elena",
+        "gender": "female",
+        "age": "old",
+        "skin": "medium",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#4A6FA5"
+      },
+      {
+        "id": "carlos",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hat": "none",
+        "shirt": "#D97706"
+      }
+    ]
   }
 ]
