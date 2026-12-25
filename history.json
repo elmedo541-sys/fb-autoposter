@@ -334,5 +334,46 @@
         "shirt": "#D97706"
       }
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "format": "reel",
+    "title": "Kwentong Pera ni Berting Part 1",
+    "post_id": "1907329770470691",
+    "series": "GUARD NA LAGING SIMUT",
+    "part": 1,
+    "parts": 3,
+    "character": "security guard",
+    "lesson": "utang na loob at pera sa pamilya",
+    "summary": "Si Berting ay isang security guard na laging walang natitirang sweldo dahil sa utang na loob sa pamilya. Sinubukan niyang mag-ipon sa tulong ng kapwa guard, ngunit dumating ang panibagong pagsubok mula sa probinsya.",
+    "cast": [
+      {
+        "id": "berting",
+        "gender": "male",
+        "age": "adult",
+        "skin": "dark",
+        "hair": "bowl",
+        "hat": "cap",
+        "shirt": "#1A365D"
+      },
+      {
+        "id": "gardo",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bald",
+        "hat": "cap",
+        "shirt": "#2B6CB0"
+      },
+      {
+        "id": "aleng_rosa",
+        "gender": "female",
+        "age": "old",
+        "skin": "medium",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#C53030"
+      }
+    ]
   }
 ]
