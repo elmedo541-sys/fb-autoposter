@@ -457,5 +457,37 @@
         "shirt": "#C53030"
       }
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "format": "reel",
+    "title": "Paluwagan o Bangko",
+    "post_id": "1540708967409374",
+    "series": "TINDERA NA LUBOG SA PALUWAGAN",
+    "part": 1,
+    "parts": 3,
+    "character": "tindera sa palengke",
+    "lesson": "paluwagan vs. pag-iipon sa bangko",
+    "summary": "Si Aling Rosa ay isang tindera ng isda na baon sa utang dahil sa sunud-sunod na paluwagan. Ngunit may magbabago nang gabayan siya ng kanyang matalik na kaibigan.",
+    "cast": [
+      {
+        "id": "rosa",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#C0392B"
+      },
+      {
+        "id": "maring",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "long",
+        "hat": "none",
+        "shirt": "#27AE60"
+      }
+    ]
   }
 ]
