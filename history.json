@@ -416,5 +416,46 @@
         "shirt": "#C53030"
       }
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "format": "reel",
+    "title": "Ang Tagumpay ni Berting",
+    "post_id": "1204631791981162",
+    "series": "GUARD NA LAGING SIMUT",
+    "part": 3,
+    "parts": 3,
+    "character": "security guard",
+    "lesson": "utang na loob at pera sa pamilya",
+    "summary": "Sa huling bahagi ng kwento, natutunan ni Berting na unahin ang sariling ipon habang patuloy na tumutulong nang tama sa pamilya. Unti-unti niyang nakita ang bunga ng disiplina at tamang pagbabadyet sa kanyang sahod.",
+    "cast": [
+      {
+        "id": "berting",
+        "gender": "male",
+        "age": "adult",
+        "skin": "dark",
+        "hair": "bowl",
+        "hat": "cap",
+        "shirt": "#1A365D"
+      },
+      {
+        "id": "gardo",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bald",
+        "hat": "cap",
+        "shirt": "#2B6CB0"
+      },
+      {
+        "id": "aleng_rosa",
+        "gender": "female",
+        "age": "old",
+        "skin": "medium",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#C53030"
+      }
+    ]
   }
 ]
