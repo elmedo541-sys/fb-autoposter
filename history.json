@@ -489,5 +489,37 @@
         "shirt": "#27AE60"
       }
     ]
+  },
+  {
+    "date": "2026-12-27",
+    "format": "reel",
+    "title": "Ang Bagong Hakbang ni Aling Rosa",
+    "post_id": "1768506581561517",
+    "series": "TINDERA NA LUBOG SA PALUWAGAN",
+    "part": 2,
+    "parts": 3,
+    "character": "tindera sa palengke",
+    "lesson": "paluwagan vs. pag-iipon sa bangko",
+    "summary": "Itinuro kay Aling Rosa ang tamang paglilimita sa paluwagan at pag-iwas sa tukso ng dagdag na utang. Ngunit may panibagong pagsubok na nag-aabang sa kaniya sa palengke.",
+    "cast": [
+      {
+        "id": "rosa",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#C0392B"
+      },
+      {
+        "id": "maring",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "long",
+        "hat": "none",
+        "shirt": "#27AE60"
+      }
+    ]
   }
 ]
