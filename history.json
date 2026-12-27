@@ -521,5 +521,37 @@
         "shirt": "#27AE60"
       }
     ]
+  },
+  {
+    "date": "2026-12-28",
+    "format": "reel",
+    "title": "Tagumpay ni Aling Rosa",
+    "post_id": "2234585644095865",
+    "series": "TINDERA NA LUBOG SA PALUWAGAN",
+    "part": 3,
+    "parts": 3,
+    "character": "tindera sa palengke",
+    "lesson": "paluwagan vs. pag-iipon sa bangko",
+    "summary": "Sa huling bahagi ng kwento, hinarap ni Aling Rosa ang subok na disiplina sa palengke at ngayon ay unti-unting nakababawi sa utang. Kitang-kita ang tagumpay ng tamang pag-iipon at pag-iwas sa tukso ng dagdag na hulog.",
+    "cast": [
+      {
+        "id": "rosa",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "shirt": "#C0392B"
+      },
+      {
+        "id": "maring",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "long",
+        "hat": "none",
+        "shirt": "#27AE60"
+      }
+    ]
   }
 ]
