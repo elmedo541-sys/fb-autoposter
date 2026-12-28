@@ -585,5 +585,60 @@
         "shirt": "#D97706"
       }
     ]
+  },
+  {
+    "date": "2026-12-29",
+    "format": "reel",
+    "title": "Mabilis na Pera, Malaking Problema",
+    "post_id": "1171801035640096",
+    "series": "SWELDO DAY: 3 TIPS PARA SA MAG-ASAWA",
+    "part": 1,
+    "parts": 1,
+    "character": "na-hook sa online lending app at lumalaki ang interes",
+    "lesson": "pera tips para sa mag-asawa",
+    "summary": "Na-hook si Jun sa online lending app para sa pambili ng gamit sa bahay pero lumaki nang husto ang interes. Sa tulong ng payo ng kaibigan, natutunan nilang mag-asawa na mag-budget at iwasan ang mabilis na utang.",
+    "cast": [
+      {
+        "id": "jun",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hat": "none",
+        "outfit": "polo",
+        "extras": [
+          "glasses"
+        ],
+        "shirt": "#2B547E"
+      },
+      {
+        "id": "mira",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "long",
+        "hat": "none",
+        "outfit": "dress",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#C04000"
+      },
+      {
+        "id": "kumpareng_toyo",
+        "gender": "male",
+        "age": "adult",
+        "skin": "dark",
+        "hair": "bald",
+        "hat": "none",
+        "outfit": "shirt",
+        "extras": [
+          "mustache"
+        ],
+        "shirt": "#4E5B31"
+      }
+    ],
+    "arc": {},
+    "style": "tips"
   }
 ]
