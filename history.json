@@ -553,5 +553,37 @@
         "shirt": "#27AE60"
       }
     ]
+  },
+  {
+    "date": "2026-12-28",
+    "format": "reel",
+    "title": "Biyaya o Utang?",
+    "post_id": "28763525879987180",
+    "series": "BIYAYA O UTANG?",
+    "part": 1,
+    "parts": 3,
+    "character": "magsasaka sa probinsya",
+    "lesson": "lifestyle inflation tuwing may bonus o 13th month",
+    "summary": "Si Mang Nestor, isang magsasaka na kumikita tuwing anihan, ay laging nauubusan ng pera dahil sa biglang taas ng gastos. Sa tulong ng kanyang kaibigan, matututo siyang kontrolin ang tukso ng malaking pera.",
+    "cast": [
+      {
+        "id": "nestor",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hat": "cap",
+        "shirt": "#2D68C4"
+      },
+      {
+        "id": "elias",
+        "gender": "male",
+        "age": "old",
+        "skin": "dark",
+        "hair": "gray",
+        "hat": "none",
+        "shirt": "#D97706"
+      }
+    ]
   }
 ]
