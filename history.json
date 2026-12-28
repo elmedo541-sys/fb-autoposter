@@ -640,5 +640,60 @@
     ],
     "arc": {},
     "style": "tips"
+  },
+  {
+    "date": "2026-12-29",
+    "format": "reel",
+    "title": "Sweldo Na, Ubos Na Ba?",
+    "post_id": "2087899431910483",
+    "series": "SWELDO DAY: 3 TIPS PARA HINDI MAUBOS",
+    "part": 1,
+    "parts": 1,
+    "character": "araw ng sweldo: dumating ang sweldo at sabay-sabay ang singil, gimik at sale",
+    "lesson": "mga pagkakamali sa pera ng mga bagong sweldo",
+    "summary": "Dumating ang sweldo ni Nestor pero agad itong naubos sa mga bayarin, gimik at sale. Sa tulong ng kaibigan na si Mang Kanor, natutunan niya ang tamang pag-iipon at pagba-budget.",
+    "cast": [
+      {
+        "id": "nestor",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hat": "cap",
+        "outfit": "polo",
+        "extras": [
+          "lanyard"
+        ],
+        "shirt": "#2A6F97"
+      },
+      {
+        "id": "kanor",
+        "gender": "male",
+        "age": "old",
+        "skin": "dark",
+        "hair": "gray",
+        "hat": "none",
+        "outfit": "vest",
+        "extras": [
+          "glasses"
+        ],
+        "shirt": "#2B9348"
+      },
+      {
+        "id": "tinda",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "apron",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#E07A5F"
+      }
+    ],
+    "arc": {},
+    "style": "tips"
   }
 ]
