@@ -12,6 +12,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import cartoon as C
+from . import music as moodmusic
 from .voice import audio_seconds, speak, word_times
 
 FPS = 24
@@ -21,11 +22,6 @@ MIN_BEAT, PAD = 1.2, 0.25
 
 class VideoError(Exception):
     pass
-
-
-def pick_music(music_dir: Path) -> Path | None:
-    tracks = sorted(p for p in music_dir.glob("*") if p.suffix.lower() in {".mp3", ".m4a", ".aac", ".wav", ".ogg"})
-    return random.choice(tracks) if tracks else None
 
 
 def words_seconds(text: str) -> float:
@@ -81,7 +77,9 @@ class Beat:
     def __init__(self, beat: dict, cast: dict, duration: float, speech: float, times: list[tuple[float, str]]):
         self.b, self.dur, self.speech = beat, duration, speech
         shot = beat["shot"]
-        if shot == "call":
+        if shot == "compare":
+            base = C.compare_background(beat.get("top_label") or "MALI", beat.get("bottom_label") or "TAMA").copy()
+        elif shot == "call":
             base = C.call_background(beat.get("top_place") or "SAUDI", beat.get("bottom_place") or "PINAS").copy()
         elif shot == "rule":
             base = C.background("wood").copy()
@@ -106,7 +104,8 @@ class Beat:
 
         self.dynamic = []  # (kind, data)
         if shot == "rule":
-            badge = C.rule_badge(beat.get("rule_number") or 1, beat.get("rule_title") or "")
+            badge = C.rule_badge(beat.get("rule_number") or 1, beat.get("rule_title") or "",
+                                 beat.get("rule_label") or "RULE")
             base.alpha_composite(badge, ((W - badge.width) // 2, 180))
             vis = beat.get("rule_visual") or "none"
             top = 190 + badge.height + 40
@@ -130,6 +129,8 @@ class Beat:
         self.actors = []
         if shot == "call":
             slots = [(310, 800, 0.72), (740, 1390, 0.72)]
+        elif shot == "compare":
+            slots = [(600, 835, 0.8), (600, 1470, 0.8)]
         elif shot == "rule":
             slots = [(300, FEET_RULE, 0.6), (780, FEET_RULE, 0.6)] if beat.get("rule_visual") == "stop" else []
         else:
@@ -144,19 +145,29 @@ class Beat:
             spec = cast[c["id"]]
             talks = c["id"] == beat.get("speaker")
             prop = c.get("prop") or "none"
-            sprites = {(bl, tk): C.character_sprite(spec, c["expression"], c["pose"], prop, bl, tk, sc)
-                       for bl in (False, True) for tk in ((False, True) if talks else (False,))}
+            action = c.get("action") or "none"
+            if prop == "phone" and action in ("give", "work", "count", "sit"):
+                action = "none"
+            cycle = C.action_cycle(action, c["pose"], prop)
+            sprites = {(bl, tk, ps): C.character_sprite(spec, c["expression"], ps, prop, bl, tk, sc)
+                       for bl in (False, True) for tk in ((False, True) if talks else (False,))
+                       for ps in set(cycle["poses"]) | set(cycle.get("rest", []))}
             if prop == "suitcase":
                 s = C.suitcase(sc)
                 base.alpha_composite(s, (min(W - s.width, x + int(150 * sc)), feet - s.height))
-            self.actors.append({"x": x, "feet": feet, "sprites": sprites, "talks": talks,
+            if action == "sit":
+                bench = C.bench(sc)
+                base.alpha_composite(bench, (x - bench.width // 2, feet - int(150 * sc) - bench.height // 2))
+            self.actors.append({"x": x, "feet": feet, "sprites": sprites, "talks": talks, "cycle": cycle,
+                                "action": action, "expression": c["expression"],
+                                "pose": "phone" if prop == "phone" else c["pose"],
                                 "phase": random.random() * 6, "id": c["id"], "scale": sc})
 
         self.bubble = None
         if beat.get("bubble"):
             who = next((a for a in self.actors if a["id"] == beat.get("speaker")), self.actors[0] if self.actors else None)
             if who:
-                spr = who["sprites"][(False, False)]
+                spr = who["sprites"][(False, False, who["cycle"]["poses"][0])]
                 right = who["x"] > W // 2
                 bub = C.bubble(beat["bubble"], tail_right=right)
                 bx = who["x"] - bub.width + 110 if right else who["x"] - 110
@@ -189,6 +200,29 @@ class Beat:
             layer = layer.resize((nw, nh), Image.BILINEAR)
         img.paste(layer, (x, y), layer)
 
+    def _motion(self, a: dict, t: float, f: int) -> tuple[str, int]:
+        """Which pose to show and where the actor is now (walking in/out moves them across the screen)."""
+        cyc = a["cycle"]
+        poses, every = cyc["poses"], cyc["every"]
+        moving = poses[(f // every) % len(poses)]
+        rest = (cyc.get("rest") or [poses[0]])[0]
+        x = a["x"]
+        start = -260 if x < W // 2 else W + 260
+        if a["action"] in ("walk_in", "run_in"):
+            dur = 0.8 if a["action"] == "run_in" else 1.5
+            if t >= dur:
+                return rest, x
+            k = t / dur
+            return moving, int(start + (x - start) * (1 - (1 - k) ** 2))
+        if a["action"] == "walk_out":
+            go = max(0.6, self.dur - 1.6)
+            if t < go:
+                return rest, x
+            k = min(1.0, (t - go) / 1.5)
+            end = W + 260 if x >= W // 2 else -260
+            return moving, int(x + (end - x) * k * k)
+        return moving, x
+
     def frame(self, t: float) -> Image.Image:
         img = self.base.copy()
         f = int(t * FPS)
@@ -214,9 +248,20 @@ class Beat:
         for a in self.actors:
             blink = (f + int(a["phase"] * 10)) % 80 < 3
             talk = a["talks"] and (f // 4) % 2 == 0 and t < max(self.speech, 0.8)
-            spr = a["sprites"][(blink, talk)]
+            pose, ax = self._motion(a, t, f)
+            spr = a["sprites"][(blink, talk, pose)]
             bob = int(5 * math.sin(2 * math.pi * 1.1 * t + a["phase"]))
-            img.paste(spr, (a["x"] - spr.width // 2, a["feet"] - spr.height + bob), spr)
+            dx = 0
+            if a["pose"] == "celebrate" or a["action"] == "jump":  # little jumps
+                bob = -int(38 * a["scale"] * abs(math.sin(math.pi * 2.2 * t + a["phase"])))
+            elif a["action"] in ("walk_in", "walk_out", "run_in") and pose not in a["cycle"].get("rest", []):
+                bob = -int(10 * a["scale"] * abs(math.sin(math.pi * f / a["cycle"]["every"])))
+            elif a["expression"] in ("angry", "worried") and (f // 3) % 8 < 2:  # quick shake
+                dx = int((9 if (f % 2) else -9) * a["scale"])
+            x0, y0 = ax - spr.width // 2 + dx, a["feet"] - spr.height + bob
+            img.paste(spr, (x0, y0), spr)
+            hx, hy, hr = spr.info.get("head", (spr.width / 2, spr.height * 0.25, spr.width * 0.3))
+            C.emotion_fx(img, a["expression"], a["pose"], (x0 + hx, y0 + hy, hr), t + a["phase"])
         if self.bubble:
             bub, bx, by = self.bubble
             self._paste_scaled(img, bub, bx, by, self._pop(t))
@@ -249,10 +294,13 @@ def build_audio(beat_audio: list[tuple[Path | None, float]], music: Path | None,
     parts.append(f"{''.join(labels)}concat=n={len(labels)}:v=0:a=1[voice]")
     if music and music_volume > 0:
         m = len(beat_audio)
-        cmd += ["-stream_loop", "-1", "-i", str(music)]
-        parts.append(f"[{m}:a]aresample=44100,aformat=channel_layouts=stereo,volume={music_volume},"
-                     f"atrim=0:{total:.3f},afade=t=out:st={max(total - 2, 0):.3f}:d=2[music]")
-        parts.append("[voice][music]amix=inputs=2:duration=first:normalize=0[out]")
+        cmd += ["-i", str(music)]
+        parts.append(f"[{m}:a]aresample=44100,aformat=channel_layouts=stereo,volume={music_volume},apad,"
+                     f"atrim=0:{total:.3f},afade=t=in:d=1,afade=t=out:st={max(total - 2, 0):.3f}:d=2[music]")
+        # duck the music while the narrator speaks, let it come up between sentences
+        parts.append("[voice]asplit=2[v1][v2]")
+        parts.append("[music][v2]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=450[duck]")
+        parts.append("[v1][duck]amix=inputs=2:duration=first:normalize=0[out]")
     else:
         parts.append("[voice]anull[out]")
     out = workdir / "audio.m4a"
@@ -267,10 +315,11 @@ def build_audio(beat_audio: list[tuple[Path | None, float]], music: Path | None,
 
 
 def make_reel(post: dict, workdir: Path, voice: str = "", voice_rate: str = "+0%",
-              music_dir: Path | None = None, music_volume: float = 0.0, log=print, tts=speak) -> Path:
+              music_dir: Path | None = None, music_volume: float = 0.0, log=print, tts=speak,
+              char_style: str = "stick") -> Path:
     if not shutil.which("ffmpeg"):
         raise VideoError("ffmpeg is not installed")
-    cast = {c["id"]: c for c in post["cast"]}
+    cast = {c["id"]: dict(c, style=char_style) for c in post["cast"]}
     beat_audio, timing, voiced = [], [], 0
     for i, b in enumerate(post["beats"]):
         mp3 = tts(b["narration"], voice, voice_rate, workdir / f"voice{i:02d}.mp3", log=log) if voice else None
@@ -284,9 +333,10 @@ def make_reel(post: dict, workdir: Path, voice: str = "", voice_rate: str = "+0%
             beat_audio.append((None, d))
             timing.append((d - PAD, []))
     log(f"Voice: {voiced}/{len(post['beats'])} beats")
-    music = pick_music(music_dir) if music_dir and music_dir.exists() and music_volume > 0 else None
-    if music:
-        log(f"Music: {music.name}")
+    music = None
+    if music_volume > 0:
+        mood_parts = moodmusic.sections(post["beats"], [d for _, d in beat_audio])
+        music = moodmusic.build_track(mood_parts, workdir, music_dir, log=log)
     audio = build_audio(beat_audio, music, music_volume, workdir)
 
     out = workdir / "reel.mp4"

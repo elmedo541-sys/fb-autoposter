@@ -6,7 +6,7 @@ from tests.test_autoposter import POST
 
 
 def cfg(**kw):
-    return PageConfig(**dict(dict(page_name="P", topic="money", reel_beats=8), **kw))
+    return PageConfig(**dict(dict(page_name="P", topic="money", reel_beats=8, reel_style="story"), **kw))
 
 
 CAST = [{"id": "jun", "gender": "male", "age": "adult", "skin": "dark", "hair": "curly", "hat": "cap", "shirt": "#C8504A"}]
@@ -57,3 +57,81 @@ def test_apply_plan_numbers_parts_and_keeps_cast():
     assert final["beats"][-1]["sign"] == "" and final["beats"][0]["sign"] == "PART 3"
     single = writer.clean_post(POST, cfg(), "reel", dict(plan, series="", part=1, parts=1, cast=[]))
     assert single["beats"][0]["sign"] == "" and single["series"]
+
+
+def test_storyline_outline_is_written_and_reused(monkeypatch):
+    import json
+    from autoposter import writer
+    from autoposter.config import PageConfig
+    from tests.test_autoposter import FakeResp
+    arc = {"logline": "A rider learns to save.", "hero": "Nonoy, 28, rider", "want": "own motorbike",
+           "flaw": "spends on sabong", "parts": [
+               {"part": 1, "title": "Ubos", "beginning": "b1", "problem": "p1", "twist": "t1", "ending": "e1"},
+               {"part": 2, "title": "Tukso", "beginning": "b2", "problem": "p2", "twist": "t2", "ending": "e2"},
+               {"part": 3, "title": "Panalo", "beginning": "b3", "problem": "p3", "twist": "t3", "ending": "e3"},
+               {"part": 9, "beginning": "extra", "problem": "", "twist": "", "ending": ""}]}
+    sent = []
+
+    def fake_post(url, json, timeout, headers):
+        sent.append(json)
+        return FakeResp(200, {"candidates": [{"finishReason": "STOP", "content": {"parts": [
+            {"text": __import__("json").dumps(arc)}]}}]})
+
+    monkeypatch.setattr(writer.requests, "post", fake_post)
+    c = PageConfig(page_name="X", topic="pera")
+    plan = {"series": "", "part": 1, "parts": 3, "character": "rider", "lesson": "ipon muna", "cast": []}
+    out = writer.write_outline(c, plan, "K", "m", sleep=lambda s: None, log=lambda *_: None)
+    assert len(out["parts"]) == 3 and out["parts"][2]["ending"] == "e3"
+    assert "responseSchema" in sent[0]["generationConfig"]
+    plan2 = dict(plan, part=2, arc=out, series="RIDER")
+    text = "\n".join(writer.reel_instructions(c, plan2))
+    assert "THE PLOT OF THIS PART 2" in text and '"p2"' in text and "STORY OUTLINE" in text
+    assert "NEW EVENT" in text
+
+
+def test_outline_failure_is_not_fatal(monkeypatch):
+    from autoposter import writer
+    from autoposter.config import PageConfig
+    from tests.test_autoposter import FakeResp
+    monkeypatch.setattr(writer.requests, "post", lambda *a, **k: FakeResp(503, {"error": "busy"}))
+    plan = {"series": "", "part": 1, "parts": 3, "character": "rider", "lesson": "x", "cast": []}
+    assert writer.write_outline(PageConfig(page_name="X", topic="y"), plan, "K", "m",
+                                sleep=lambda s: None, log=lambda *_: None) == {}
+
+
+def test_next_part_keeps_the_storyline():
+    from autoposter import series
+    from autoposter.config import PageConfig
+    hist = [{"format": "reel", "series": "S", "part": 1, "parts": 3, "arc": {"logline": "L", "parts": []}}]
+    assert series.plan_next(hist, PageConfig(page_name="X", topic="y", reel_style="story"))["arc"]["logline"] == "L"
+
+
+def test_tips_mode_and_mix():
+    from autoposter import series, writer
+    from autoposter.config import PageConfig
+    tips = PageConfig(page_name="X", topic="y")
+    unfinished = [{"format": "reel", "series": "S", "part": 1, "parts": 3, "style": "story"}]
+    p = series.plan_next(unfinished, tips)
+    assert p["style"] == "tips" and p["parts"] == 1 and p["lesson"] in series.TIP_TOPICS
+    text = "\n".join(writer.reel_instructions(tips, p))
+    assert "MONEY TIPS" in text and "compare" in text and "SCENARIO" in text and p["character"] in text
+    mix = PageConfig(page_name="X", topic="y", reel_style="mix")
+    assert series.plan_next([{"format": "reel", "series": "T", "part": 1, "parts": 1, "style": "tips"}], mix)["style"] == "story"
+    assert series.plan_next([{"format": "reel", "series": "S", "part": 3, "parts": 3, "style": "story"}], mix)["style"] == "tips"
+
+
+def test_tips_post_gets_tip_badges_and_actions():
+    import json
+    from autoposter import writer
+    from tests.test_autoposter import POST, cfg
+    raw = json.loads(json.dumps(POST))
+    raw["beats"][0]["characters"][0]["action"] = "walk_in"
+    raw["beats"][1]["characters"] = []
+    raw["beats"].insert(1, {"shot": "compare", "characters": [{"id": "jun", "action": "give"}, {"id": "jun", "action": "count"}],
+                            "narration": "Mali vs tama.", "top_label": "MALI", "bottom_label": "TAMA"})
+    plan = {"style": "tips", "series": "", "part": 1, "parts": 1, "lesson": "ipon"}
+    p = writer.clean_post(raw, cfg(), "reel", plan)
+    assert p["beats"][0]["characters"][0]["action"] == "walk_in"
+    assert [c["id"] for c in p["beats"][1]["characters"]] == ["jun", "jun"]
+    assert all(b.get("rule_label") == "TIP" for b in p["beats"] if b["shot"] == "rule")
+    assert p["style"] == "tips" and not p["beats"][0]["sign"].startswith("PART")

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -31,7 +32,10 @@ class PageConfig:
     reel_beats: int = 26
     voice: str = "fil-PH-AngeloNeural"   # free Microsoft Edge voice (male); fil-PH-BlessicaNeural = female
     voice_rate: str = "+0%"
-    music_volume: float = 0.0
+    reel_style: str = "tips"             # tips = money tips with skits, story = story series, mix = both
+    char_style: str = "stick"            # stick = barangay style (thin arms/legs), round = old round heads
+    voice_pitch: str = "-4Hz"            # a bit deeper = storyteller voice
+    music_volume: float = 0.3
     series_parts: int = 3          # each story is told in this many parts (1 = complete story each time)
     story_characters: list[str] = field(default_factory=list)   # empty = built-in list (series.py)
     story_lessons: list[str] = field(default_factory=list)      # empty = built-in list (series.py)
@@ -76,6 +80,12 @@ def load_page_config(path: Path | None = None) -> PageConfig:
         raise ConfigError("page.yaml: tiktok must be off, inbox or direct")
     if not 8 <= cfg.reel_beats <= 45:
         raise ConfigError("page.yaml: reel_beats must be 8-45")
+    if not re.fullmatch(r"[+-]\d{1,2}Hz", str(cfg.voice_pitch)):
+        raise ConfigError('page.yaml: voice_pitch must look like "-4Hz" or "+0Hz"')
+    if cfg.reel_style not in ("tips", "story", "mix"):
+        raise ConfigError('page.yaml: reel_style must be "tips", "story" or "mix"')
+    if cfg.char_style not in ("stick", "round"):
+        raise ConfigError('page.yaml: char_style must be "stick" or "round"')
     if not 0 <= cfg.music_volume <= 1:
         raise ConfigError("page.yaml: music_volume must be between 0 and 1")
     return cfg

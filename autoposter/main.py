@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import datetime as dt
 import json
 import shutil
@@ -12,8 +13,9 @@ from . import series, stock, tiktok
 from .config import FORMATS, ROOT, ConfigError, load_page_config, load_secrets
 from .facebook import FacebookError, FacebookPage
 from .render import render_feed_image
+from .voice import speak
 from .video import VideoError, make_reel
-from .writer import WriterError, full_caption, write_post
+from .writer import WriterError, full_caption, write_outline, write_post
 
 HISTORY = ROOT / "history.json"
 OUTPUT = ROOT / "output"
@@ -54,10 +56,12 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
 
     plan = series.plan_next(history, cfg) if fmt == "reel" else None
     if plan:
-        log(f"Story: {plan['series'] or 'NEW'} part {plan['part']}/{plan['parts']}"
+        log(f"{'Tips' if plan.get('style') == 'tips' else 'Story'}: {plan['series'] or 'NEW'} part {plan['part']}/{plan['parts']}"
             + (f" | {plan['character']} | {plan['lesson']}" if not plan['series'] else ""))
+    if plan and plan.get("style") != "tips" and not plan.get("arc"):
+        plan["arc"] = write_outline(cfg, plan, secrets.gemini_api_key, secrets.gemini_model, log=log)
     post = write_post(cfg, fmt, secrets.gemini_api_key, secrets.gemini_model,
-                      [h["title"] for h in history], today.isoformat(), plan=plan)
+                      [h["title"] for h in history], today.isoformat(), plan=plan, log=log)
     caption = full_caption(post)
     log(f"Idea: {post['title']}")
 
@@ -74,13 +78,14 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
         media = render_feed_image(post, cfg.page_name, cfg.colors, workdir / "post.jpg", photo)
     elif fmt == "reel":
         media = make_reel(post, workdir, voice=cfg.voice, voice_rate=cfg.voice_rate,
-                          music_dir=ROOT / "music", music_volume=cfg.music_volume, log=log)
+                          music_dir=ROOT / "music", music_volume=cfg.music_volume, log=log,
+                          tts=functools.partial(speak, pitch=cfg.voice_pitch), char_style=cfg.char_style)
     if media:
         log(f"Made {media.relative_to(ROOT)}")
 
     result = {"date": today.isoformat(), "format": fmt, "title": post["title"], "post_id": None}
     if fmt == "reel":
-        result.update({k: post.get(k) for k in ("series", "part", "parts", "character", "lesson", "summary", "cast")})
+        result.update({k: post.get(k) for k in ("series", "part", "parts", "character", "lesson", "summary", "cast", "arc", "style")})
     if dry_run:
         log(f"Dry run: nothing posted. Look in {workdir.relative_to(ROOT)}")
         return result

@@ -148,6 +148,10 @@ Pwede magbutang og daghang `- cron:` lines. Ang GitHub usahay malangan og pipila
 
 **Gitas-on sa reel:** `reel_beats` (26 ≈ 1.5 minutos).
 
+**Klase sa reel:** `reel_style` sa `page.yaml`: "tips" (money tips nga naay acting ug MALI vs TAMA), "story" (istorya nga naay Part 1, 2, 3), o "mix" (salitan). Ang itsura sa character: `char_style` "stick" o "round".
+
+**Boses sa narrator:** usba sa `page.yaml`: `voice_rate` (kapaspas, "-10%" mas hinay) ug `voice_pitch` ("-8Hz" mas baga, "+0Hz" natural).
+
 **Background music:** naa na'y music nga mosunod sa feeling sa story (malipayon, masulub-on, kulba, paglaum, kataw-anan, kalma). Ang agent mismo ang mohimo sa music, libre ug walay copyright. Mohinay ang music kung mostorya ang boses.
 - Mas hinay o kusog: usba ang `music_volume` sa `page.yaml` (0.15 hinay, 0.3 default, 0.45 kusog). `0` = boses ra.
 - Gusto nimo imong kaugalingong music? Ibutang ang libre nga `.mp3` sa `music/happy/`, `music/sad/`, `music/tense/`, `music/hopeful/`, `music/funny/` o `music/calm/` folder.

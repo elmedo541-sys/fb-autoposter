@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import json
 import subprocess
 from pathlib import Path
@@ -20,15 +21,26 @@ def audio_seconds(path: Path) -> float:
         return 0.0
 
 
-async def _speak(text: str, voice: str, rate: str, out: Path) -> None:
+def for_speech(text: str) -> str:
+    """What the narrator reads: peso signs and symbols said the Filipino way, no emoji or quotes."""
+    t = re.sub(r"(?:₱|PHP\s?|Php\s?)\s?(\d[\d,]*(?:\.\d+)?)(?:\s?([kK])\b)?",
+               lambda m: m.group(1) + ("000" if m.group(2) else "") + " piso", text)
+    t = re.sub(r"(\d)\s?%", r"\1 porsyento", t)
+    t = t.replace("&", " at ").replace("/", " kada ")
+    t = re.sub(r"[\"“”*#_~]|[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", "", t)
+    t = re.sub(r"\s+([,.!?])", r"\1", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+async def _speak(text: str, voice: str, rate: str, out: Path, pitch: str = "+0Hz") -> None:
     """Saves the mp3 and, next to it, the start time of every spoken word (for synced captions)."""
     import edge_tts  # imported here so the rest works even if it is missing
 
     words, audio = [], bytearray()
     try:
-        comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
     except TypeError:  # older edge-tts sends word timings by default
-        comm = edge_tts.Communicate(text, voice, rate=rate)
+        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
     async for chunk in comm.stream():
         if chunk["type"] == "audio":
             audio += chunk["data"]
@@ -90,15 +102,17 @@ def _ok(out: Path) -> bool:
     return out.exists() and out.stat().st_size > 1000 and audio_seconds(out) > 0.3
 
 
-def speak(text: str, voice: str, rate: str, out: Path, tries: int = 2, log=print, backup: bool = False) -> Path | None:
+def speak(text: str, voice: str, rate: str, out: Path, tries: int = 2, log=print, backup: bool = False,
+          pitch: str = "+0Hz") -> Path | None:
     """Writes an mp3 of the text: Edge voice first, Google voice as backup.
     Returns None (the scene then has music only) if both fail."""
     if not voice:
         return None
+    text = for_speech(text)
     errors = []
     for _ in range(tries):
         try:
-            asyncio.run(asyncio.wait_for(_speak(text, voice, rate, out), timeout=60))
+            asyncio.run(asyncio.wait_for(_speak(text, voice, rate, out, pitch), timeout=60))
             if _ok(out):
                 trim_end_silence(out)
                 return out

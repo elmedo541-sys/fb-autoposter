@@ -9,6 +9,7 @@ import requests
 
 from . import cartoon
 from .config import PageConfig
+from .music import MOODS
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.5-flash")
@@ -45,18 +46,18 @@ def reel_format() -> str:
         "title": "short title", "series_title": "SERIES TITLE", "summary": "two sentences",
         "caption": "post text without hashtags", "hashtags": ["#KwentongPera"],
         "cast": [{"id": "ana", "gender": "female", "age": "adult", "skin": "medium", "hair": "bun", "hat": "none",
-                  "shirt": "#E58FB0"},
+                  "outfit": "apron", "extras": ["earrings"], "shirt": "#E58FB0"},
                  {"id": "ben", "gender": "male", "age": "adult", "skin": "dark", "hair": "curly", "hat": "none",
-                  "shirt": "#3C9A64"}],
+                  "outfit": "polo", "extras": ["glasses"], "shirt": "#3C9A64"}],
         "beats": [
             {"shot": "scene", "background": "market", "characters": [{"id": "ana", "expression": "sad", "pose": "stand",
-             "prop": "box"}], "pill": "SERIES TITLE", "pill_icon": "!",
-             "narration": "Hook sentence about Ana.", "highlight": ["Ana"]},
+             "prop": "box", "action": "walk_in"}], "pill": "SERIES TITLE", "pill_icon": "!",
+             "narration": "Hook sentence about Ana.", "highlight": ["Ana"], "mood": "sad"},
             {"shot": "scene", "background": "grass", "characters": [
                 {"id": "ana", "expression": "worried", "pose": "stand", "prop": "none"},
-                {"id": "ben", "expression": "happy", "pose": "point", "prop": "none"}],
+                {"id": "ben", "expression": "happy", "pose": "point", "prop": "none", "action": "give"}],
              "speaker": "ben", "bubble": "HINDI PA HULI, ANA!", "narration": "Sabi ni Ben, hindi pa huli ang lahat.",
-             "highlight": ["hindi pa huli"]},
+             "highlight": ["hindi pa huli"], "mood": "hopeful"},
             {"shot": "rule", "rule_number": 1, "rule_title": "MAGTABI MUNA", "rule_visual": "jar", "jar_label": "IPON",
              "jar_fill": 0.3, "big_text": "₱15,000 / BUWAN", "characters": [],
              "narration": "Rule number one, magtabi muna bago gumastos.", "highlight": ["magtabi muna"]},
@@ -71,7 +72,12 @@ def reel_format() -> str:
                 {"id": "ana", "expression": "worried", "pose": "stand", "prop": "phone"},
                 {"id": "ben", "expression": "happy", "pose": "stand", "prop": "phone"}],
              "speaker": "ben", "bubble": "ANA, PAUTANG NAMAN!", "narration": "Tumawag ang pinsan niya.",
-             "highlight": ["tumawag"]},
+             "highlight": ["tumawag"], "mood": "tense"},
+            {"shot": "compare", "top_label": "MALI", "bottom_label": "TAMA", "characters": [
+                {"id": "ana", "expression": "sad", "pose": "stand", "prop": "money", "action": "give"},
+                {"id": "ana", "expression": "happy", "pose": "stand", "prop": "none", "action": "count"}],
+             "narration": "Mali ang ubusin agad ang sweldo, tama ang magtabi muna.", "highlight": ["mali", "tama"],
+             "mood": "hopeful"},
             {"shot": "scene", "background": "room", "closeup": True, "characters": [
                 {"id": "ana", "expression": "proud", "pose": "stand", "prop": "none"}],
              "narration": "Ang mahalaga, may natitira para sa sarili.", "highlight": ["natitira"]},
@@ -88,22 +94,43 @@ def reel_format() -> str:
         "- shot: scene|rule|call|ending",
         f"- background: {_opts(backgrounds)}",
         f"- expression: {_opts(cartoon.EXPRESSIONS)}; pose: {_opts(cartoon.POSES)}; prop: {_opts(cartoon.PROPS)}",
+        f"- action (makes the character MOVE, use one in most beats): {_opts(cartoon.ACTIONS)}. walk_in = enters "
+        "the scene, walk_out = leaves at the end, run_in = rushes in, sit = sits on a bench, give = hands money to "
+        "someone, work = works with a hammer, count = counts money, jump = jumps for joy. Do not let everyone "
+        "just stand: pick the action that shows what happens in the sentence.",
+        "- shot 'compare': split screen, top half = the WRONG way (top_label e.g. 'MALI'), bottom half = the RIGHT "
+        "way (bottom_label e.g. 'TAMA'); characters[0] is shown on top, characters[1] at the bottom (it may be "
+        "the same person twice).",
         f"- cast: gender male|female; age child|adult|old; skin {_opts(cartoon.SKINS)}; "
-        f"hair {_opts(cartoon.HAIR_STYLES)}; hat {_opts(cartoon.HATS)}; shirt a hex color",
+        f"hair {_opts(cartoon.HAIR_STYLES)}; hat {_opts(cartoon.HATS)}; outfit {_opts(cartoon.OUTFITS)}; "
+        f"extras (0-2) {_opts(cartoon.EXTRAS)}; shirt a hex color. Dress each person for their job "
+        "(rider: helmet + vest, farmer: salakot, nurse: nurse_cap, cook: chef_hat + apron, call center: headset, "
+        "office: tie, vendor: apron, student: polo) and make the cast look different from each other.",
         "- pill_icon: !|₱ (₱ for money); sign_style: red|stamp|banner; rule_visual: jar|list|stop|number|none",
         "- jar_fill: 0.0-1.0; characters: 0-4 cast ids per beat (call shots: exactly 2, first is top)",
         "- Optional keys may be left out: closeup, speaker, bubble, pill, pill_icon, sign, sign_style, rule_*, "
         "jar_*, big_text, list_*, top_place, bottom_place.",
         "- narration: ONE short spoken sentence of 5-14 words per beat. highlight: 1-2 words from that sentence.",
+        f"- mood (every beat, picks the background music): {_opts(MOODS)}. Follow the feeling of the story: "
+        "sad for losses, tense for problems and temptations, hopeful for advice and rules, happy for wins, "
+        "funny for light moments, calm for neutral setup.",
     ])
 
 
 def min_beats(cfg: PageConfig) -> int:
-    return max(8, int(cfg.reel_beats * 0.7))
+    return max(8, int(cfg.reel_beats * 0.55))
+
 
 
 class WriterError(Exception):
     pass
+
+class TooShort(WriterError):
+    """The story is usable but shorter than wanted; write_post keeps it as a last resort."""
+
+    def __init__(self, msg: str, post: dict | None = None):
+        super().__init__(msg)
+        self.post = post
 
 
 def pick_story(cfg: PageConfig, recent_titles: list[str]) -> str:
@@ -128,6 +155,8 @@ STAGES = {
     "RULES23": "RULE #2 and RULE #3 (4-6 beats): 'rule' shots, each with rule_title and a fitting visual.",
     "RULES": "THREE RULES (6-9 beats): 'rule' shots RULE #1, #2, #3, each with rule_title and a fitting visual "
              "(savings jar with jar_fill rising, budget list with realistic peso amounts and a total row, 'stop' sign).",
+    "EVENT": "NEW EVENT (3-5 beats): something new happens that raises the stakes (a debt collector, a sick parent, "
+             "a tempting offer, a fight at home); show it in scenes and dialogue.",
     "TEST": "TEST (3-5 beats): a temptation or problem that fits the lesson (e.g. a relative asks for money in "
             "'call' shots, a scam offer, a sale, a bonus); the character applies what was learned.",
     "RESULT": "RESULT (3-4 beats): what changed, with numbers in pills (e.g. 'IPON NI ANA: ₱85,000'), happy family.",
@@ -144,13 +173,46 @@ def stage_plan(part: int, parts: int) -> list[str]:
     if part == 1:
         return ["HOOK", "SETUP", "PAIN", "TURN", "RULE1", "CLIFF"]
     if part < parts:
-        return ["RECAP", "RULES23", "TEST", "CLIFF"]
+        return ["RECAP", "EVENT", "RULES23", "TEST", "CLIFF"]
     if parts == 2:
         return ["RECAP", "RULES23", "TEST", "RESULT", "LESSON", "END"]
-    return ["RECAP", "TEST", "RESULT", "LESSON", "END"]
+    return ["RECAP", "EVENT", "TEST", "RESULT", "LESSON", "END"]
+
+
+def tips_instructions(cfg: PageConfig, plan: dict) -> list[str]:
+    scenario = plan.get("character") or "araw ng sweldo"
+    return [
+        f"The reel is an animated cartoon MONEY TIPS video of {cfg.reel_beats} beats (60-100 seconds; you MUST write "
+        f"all {cfg.reel_beats} beats), told by one narrator, like viral Filipino 'pera tips' reels. The tips are "
+        "taught through ONE complete real-life SCENARIO that starts and ends in this reel (no Part 2).",
+        f"Scenario: {scenario}. Money topic: {plan['lesson']}. Adapt the scenario so the tips fit it naturally.",
+        "Give the video a catchy title in series_title, e.g. 'SWELDO DAY: 3 TIPS PARA HINDI MAUBOS'.",
+        "Cast: the main character in the scenario (fictional name, job and family), 1-2 people around them "
+        "(relative, friend, tindera, kumpare) and a wise friend or host who gives the tips. Fictional people only.",
+        "Flow:",
+        "1. HOOK (2 beats): the scenario at its most dramatic or funny moment, as a question "
+        "(e.g. 'Sweldo pa lang kahapon, bakit ₱200 na lang ang laman ng wallet ni Carlo?').",
+        "2. SCENARIO (4-6 beats): show what happens step by step with actions and speech bubbles: who comes, "
+        "what they ask, what the main character does wrong. Concrete peso amounts.",
+        "3. TIPS INSIDE THE SCENARIO (3-4 tips, 4-5 beats each): the wise friend steps in; a 'rule' shot "
+        "(rule_number = tip number, short rule_title, fitting rule_visual: jar, list with realistic amounts, stop, "
+        "or number with big_text); then the main character uses the tip IN THE SAME SITUATION, shown as a "
+        "'compare' shot (MALI on top = what they did before, TAMA below = what they do now) or 1-2 scenes with "
+        "actions (count, give, sit, walk_in, work...) and a short bubble; then one beat with a concrete peso effect.",
+        "4. RESULT (2-3 beats): how the scenario ends thanks to the tips (numbers, relief, a funny last line).",
+        "5. ENDING (1-2 beats): shot 'ending' asking to share, save and follow the Page.",
+        "Narration: short spoken Taglish sentences, 'Tip number one...', practical and specific, warm and a bit "
+        "funny. No get-rich-quick promises, no invented statistics, realistic peso amounts.",
+        "Pick backgrounds that fit the scenario (barangay, sari_sari, market, room, office, city_street...).",
+        "The caption retells the scenario in one line, lists the tips in short lines, and asks viewers what they "
+        "would do.",
+        "Also return series_title and summary (2 sentences).",
+    ]
 
 
 def reel_instructions(cfg: PageConfig, plan: dict) -> list[str]:
+    if plan.get("style") == "tips":
+        return tips_instructions(cfg, plan)
     part, parts = plan["part"], plan["parts"]
     lines = [
         f"The reel is an animated cartoon STORY of {cfg.reel_beats} beats (60-100 seconds; you MUST write all "
@@ -172,13 +234,36 @@ def reel_instructions(cfg: PageConfig, plan: dict) -> list[str]:
                          "Invent a fresh name, place and situation that fit this person; do not make them an OFW "
                          "unless the main character above is one.")
         lines.append("Give the series a short catchy title in series_title, e.g. 'TINDERA NA BAON SA UTANG'.")
+    arc = plan.get("arc") or {}
+    this = next((p for p in arc.get("parts", []) if int(p.get("part", 0) or 0) == part), None)
+    if arc:
+        lines.append("STORY OUTLINE of the whole series (stick to it, same names, same facts): "
+                     + json.dumps(arc, ensure_ascii=False))
+    if this:
+        lines.append(f"THE PLOT OF THIS PART {part}: " + json.dumps(this, ensure_ascii=False))
+        lines.append("Tell THIS plot in order, scene by scene: every beat must move it forward (beginning -> "
+                     "problem -> twist -> ending). The rules come out of the story (someone in the story teaches "
+                     "them while the problem is happening), they are not a separate lecture.")
     lines.append("Follow this story flow:")
     lines += [f"{i}. {STAGES[s]}" for i, s in enumerate(stage_plan(part, parts), 1)]
     lines += [
         "Narration: natural spoken sentences that a voice reads aloud, punchy and emotional, no stage directions. "
         "Keep peso amounts realistic. Use the same character ids from cast everywhere.",
+        "Make it a STORY, not a lecture:",
+        "- Beat 1 is a scroll-stopping hook: a shocking amount, a painful moment or a question "
+        "(e.g. 'Paano naubos ang ₱80,000 ni Carlo sa loob ng isang linggo?').",
+        "- Show real everyday Filipino moments with small concrete details (sweldo day, Shopee cart, utang sa "
+        "tindahan, birthday ng inaanak, padala, 5-6), not general advice.",
+        "- Let characters talk: about one beat in three quotes a short line of dialogue in the narration "
+        "('Sabi ni Lito, \"Pare, isang beses lang 'to.\"') and in the bubble.",
+        "- Build feeling: the main character wants something, gets into trouble, hits a low point, then changes. "
+        "Add one twist or temptation the viewer does not expect.",
+        "- Use simple conversational Taglish the way Filipinos talk on Facebook; mix short and medium sentences; "
+        "never repeat the same sentence pattern twice in a row.",
+        "- Expressions and poses must match what happens in each beat, and the mood must follow the feeling.",
         "Pick backgrounds that fit the character: e.g. market for a vendor, city_street for a driver or rider, office "
-        "for a call center, school for a teacher or student, province for a farmer, saudi/airport only for an OFW, "
+        "for a call center, school for a teacher or student, province for a farmer, barangay for the neighborhood, "
+        "neighbors and home outside, saudi/airport only for an OFW, "
         "room for inside the house.",
         f"In the caption, mention that this is Part {part}" + (f" of {parts}" if parts > 1 else "")
         + (" and that the next part comes soon." if part < parts else ".") if parts > 1 else
@@ -249,7 +334,7 @@ def _s(v) -> str:
     return str(v or "").strip()
 
 
-SHOTS = ("scene", "rule", "call", "ending")
+SHOTS = ("scene", "rule", "call", "compare", "ending")
 
 
 def _choice(v, options, default):
@@ -263,6 +348,8 @@ def clean_beats(raw: dict, cfg: PageConfig, require_rule: bool = True) -> tuple[
         shirt = _s(c.get("shirt"))
         cast.append({"id": cid, "gender": _s(c.get("gender")), "age": _s(c.get("age")),
                      "skin": _s(c.get("skin")), "hair": _s(c.get("hair")), "hat": _s(c.get("hat")),
+                     "outfit": _choice(_s(c.get("outfit")).lower(), cartoon.OUTFITS, "shirt"),
+                     "extras": [e for e in (c.get("extras") or []) if e in cartoon.EXTRAS][:2],
                      "shirt": shirt if re.fullmatch(r"#[0-9a-fA-F]{6}", shirt) else "#4A78B5"})
     ids = {c["id"] for c in cast}
     beats = []
@@ -273,10 +360,12 @@ def clean_beats(raw: dict, cfg: PageConfig, require_rule: bool = True) -> tuple[
         chars = []
         for ch in b.get("characters", [])[:4]:
             cid = re.sub(r"\W", "", _s(ch.get("id")).lower())
-            if cid in ids and cid not in [c["id"] for c in chars]:
+            dup_ok = b.get("shot") == "compare" and len(chars) == 1  # same person: wrong way vs right way
+            if cid in ids and (dup_ok or cid not in [c["id"] for c in chars]):
                 chars.append({"id": cid, "expression": _choice(ch.get("expression"), cartoon.EXPRESSIONS, "neutral"),
                               "pose": _choice(ch.get("pose"), cartoon.POSES, "stand"),
-                              "prop": _choice(ch.get("prop"), cartoon.PROPS, "none")})
+                              "prop": _choice(ch.get("prop"), cartoon.PROPS, "none"),
+                              "action": _choice(_s(ch.get("action")).lower(), cartoon.ACTIONS, "none")})
         items = []
         for it in (b.get("list_items") or [])[:7]:
             if _s(it.get("label")):
@@ -311,16 +400,22 @@ def clean_beats(raw: dict, cfg: PageConfig, require_rule: bool = True) -> tuple[
             "list_items": items,
             "top_place": _s(b.get("top_place"))[:16],
             "bottom_place": _s(b.get("bottom_place"))[:16],
+            "top_label": _s(b.get("top_label"))[:16],
+            "bottom_label": _s(b.get("bottom_label"))[:16],
             "narration": narration,
             "highlight": [_s(h) for h in (b.get("highlight") or [])[:3] if _s(h)],
+            "mood": _choice(_s(b.get("mood")).lower(), MOODS, ""),
         })
     beats = [part for b in beats for part in split_long_beat(b)]
-    if len(beats) < min_beats(cfg):
-        raise WriterError(f"Gemini story is too short ({len(beats)} beats, need {min_beats(cfg)}+)")
+    if len(beats) < 8:
+        raise WriterError(f"Gemini story is too short ({len(beats)} beats)")
+    short = len(beats) < min_beats(cfg)
     if require_rule and not any(b["shot"] == "rule" for b in beats):
         raise WriterError("Gemini story has no RULE part")
     if beats[-1]["shot"] != "ending":
         beats.append(ending_beat(cfg, cast))
+    if short:
+        raise TooShort(f"Gemini story is short ({len(beats)} beats, want {min_beats(cfg)}+)", {"cast": cast, "beats": beats})
     return cast, beats
 
 
@@ -348,13 +443,14 @@ def split_long_beat(beat: dict, max_words: int = 18) -> list[dict]:
 
 
 def ending_beat(cfg: PageConfig, cast: list[dict]) -> dict:
-    chars = [{"id": c["id"], "expression": "happy", "pose": "wave", "prop": "none"} for c in cast[:2]]
+    chars = [{"id": c["id"], "expression": "happy", "pose": "wave", "prop": "none", "action": "none"}
+             for c in cast[:2]]
     cta = cfg.call_to_action or "I-share at i-follow ang page para sa susunod na kwento"
     return {"shot": "ending", "background": "grass", "characters": chars, "closeup": False, "speaker": "",
             "bubble": "", "pill": "", "pill_icon": "!", "sign": "", "sign_style": "banner", "rule_number": 1,
             "rule_title": "", "rule_visual": "none", "jar_label": "IPON", "jar_fill": 0.5, "big_text": "",
-            "list_title": "", "list_items": [], "top_place": "", "bottom_place": "",
-            "narration": cta.rstrip(".!") + "!", "highlight": ["i-share", "i-follow"]}
+            "list_title": "", "list_items": [], "top_place": "", "bottom_place": "", "top_label": "",
+            "bottom_label": "", "narration": cta.rstrip(".!") + "!", "highlight": ["i-share", "i-follow"]}
 
 
 def apply_plan(post: dict, plan: dict) -> dict:
@@ -364,6 +460,12 @@ def apply_plan(post: dict, plan: dict) -> dict:
     post["series"] = plan.get("series") or post.get("series_title") or post["title"]
     post["part"], post["parts"] = part, parts
     post["character"], post["lesson"] = plan.get("character", ""), plan.get("lesson", "")
+    post["arc"] = plan.get("arc") or {}
+    post["style"] = plan.get("style") or "story"
+    if post["style"] == "tips":
+        for b in post["beats"]:
+            if b["shot"] == "rule":
+                b["rule_label"] = "TIP"
     if plan.get("cast"):
         saved = {c["id"]: c for c in plan["cast"]}
         post["cast"] = [saved.get(c["id"], c) for c in post["cast"]]
@@ -408,35 +510,122 @@ def clean_post(raw: dict, cfg: PageConfig, fmt: str = "image", plan: dict | None
     elif fmt == "reel":
         plan = plan or {"part": 1, "parts": 1}
         final_of_long = plan["parts"] >= 3 and plan["part"] == plan["parts"]
-        post["cast"], post["beats"] = clean_beats(raw, cfg, require_rule=not final_of_long)
+        short = None
+        try:
+            post["cast"], post["beats"] = clean_beats(raw, cfg, require_rule=not final_of_long)
+        except TooShort as e:
+            short = e
+            post["cast"], post["beats"] = e.post["cast"], e.post["beats"]
         post["series_title"] = _s(raw.get("series_title"))[:40]
         post["summary"] = _s(raw.get("summary"))[:400]
         apply_plan(post, plan)
+        if short:
+            raise TooShort(str(short), post)
     return post
+
+
+OUTLINE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "logline": {"type": "string"},
+        "hero": {"type": "string"},
+        "want": {"type": "string"},
+        "flaw": {"type": "string"},
+        "parts": {"type": "array", "items": {"type": "object", "properties": {
+            "part": {"type": "integer"}, "title": {"type": "string"}, "beginning": {"type": "string"},
+            "problem": {"type": "string"}, "twist": {"type": "string"}, "ending": {"type": "string"}},
+            "required": ["part", "beginning", "problem", "twist", "ending"]}},
+    },
+    "required": ["logline", "hero", "parts"],
+}
+
+
+def outline_prompt(cfg: PageConfig, plan: dict) -> str:
+    parts = plan["parts"]
+    return "\n".join([
+        f"Plan a short cartoon story series in {parts} part(s) for the Facebook Page \"{cfg.page_name}\" "
+        f"({cfg.topic}). Audience: {cfg.audience}. Language for names and places: Filipino setting.",
+        f"Main character: a {plan.get('character') or 'ordinary Filipino'}. Money lesson: {plan.get('lesson') or 'saving'}.",
+        "Make it a real story with a storyline people want to follow, like a short teleserye:",
+        "- hero: name, age, job and family in one line; want: what they dream of; flaw: the money habit that hurts them.",
+        "- Each part has its own beginning, problem, twist and ending, and the parts connect: the ending of each part "
+        "(except the last) is a cliffhanger that the next part answers.",
+        "- Part 1 shows the hero's life and the mistake that hurts; a mentor or friend appears. Middle parts: the hero "
+        "tries to change, but life tests them (family asks for money, a sale, a scam, an emergency). Last part: the "
+        "biggest test, the hero wins thanks to the lesson, with a realistic peso result.",
+        "- Concrete Filipino details (sweldo day, utang sa tindahan, padala, 5-6, Shopee, birthday ng inaanak).",
+        "- Fictional ordinary people only. Realistic peso amounts. No get-rich-quick promises.",
+        "Write each field in 1-2 short sentences in English (it is a plan, the narration comes later).",
+    ])
+
+
+def write_outline(cfg: PageConfig, plan: dict, api_key: str, model: str, sleep=time.sleep, log=print) -> dict:
+    """The series storyline, written once at part 1 and reused by the next parts. {} if Gemini fails."""
+    models = [model] + [m for m in FALLBACK_MODELS if m != model]
+    for m in models:
+        for attempt in range(2):
+            try:
+                raw = _call(m, api_key, outline_prompt(cfg, plan), OUTLINE_SCHEMA, timeout=120)
+                parts = [p for p in raw.get("parts", []) if isinstance(p, dict)][: plan["parts"]]
+                for i, p in enumerate(parts, 1):
+                    p["part"] = i
+                if not parts:
+                    raise WriterError("outline without parts")
+                arc = {k: _s(raw.get(k)) for k in ("logline", "hero", "want", "flaw")}
+                arc["parts"] = [{k: _s(p.get(k)) if k != "part" else p["part"] for k in
+                                 ("part", "title", "beginning", "problem", "twist", "ending")} for p in parts]
+                log(f"Storyline: {arc['logline']}")
+                return arc
+            except (WriterError, json.JSONDecodeError, requests.RequestException) as e:
+                if "API key not valid" in str(e) or re.search(r" HTTP 4(?!29)", str(e)):
+                    break
+                if attempt == 0:
+                    sleep(15)
+    log("Could not plan the storyline; writing the reel without it")
+    return {}
 
 
 def write_post(cfg: PageConfig, fmt: str, api_key: str, model: str,
                recent_titles: list[str], today: str, retries: int = 2, sleep=time.sleep,
-               plan: dict | None = None) -> dict:
-    """Returns a cleaned post dict. Tries the configured model, then free fallbacks."""
+               plan: dict | None = None, log=print) -> dict:
+    """Returns a cleaned post dict. Tries the configured model, then free fallbacks; when Google is busy
+    (HTTP 429/500/503) it waits longer and tries again. A story that is only a bit short is used if
+    nothing better comes back."""
     prompt = build_prompt(cfg, fmt, recent_titles, today, plan)
     schema = schema_for(fmt)
     if fmt == "reel":
         prompt += "\n\n" + reel_format()
     models = [model] + [m for m in FALLBACK_MODELS if m != model]
-    errors = []
-    for m in models:
-        for attempt in range(retries + 1):
-            try:
-                return clean_post(_call(m, api_key, prompt, schema), cfg, fmt, plan)
-            except (WriterError, json.JSONDecodeError, requests.RequestException) as e:
-                errors.append(str(e))
-                if "API_KEY_INVALID" in str(e) or "API key not valid" in str(e):
-                    raise WriterError("GEMINI_API_KEY is not valid. Make a new key at https://aistudio.google.com/apikey") from e
-                if " HTTP 4" in str(e) and " HTTP 429" not in str(e):
-                    break  # unknown/retired model etc.: retrying the same model will not help
+    errors: list[str] = []
+    best: dict | None = None
+    for round_no in range(2):
+        for m in models:
+            for attempt in range(retries + 1):
+                try:
+                    return clean_post(_call(m, api_key, prompt, schema), cfg, fmt, plan)
+                except TooShort as e:
+                    errors.append(str(e))
+                    if best is None or len(e.post["beats"]) > len(best["beats"]):
+                        best = e.post
+                except (WriterError, json.JSONDecodeError, requests.RequestException) as e:
+                    errors.append(str(e))
+                    if "API_KEY_INVALID" in str(e) or "API key not valid" in str(e):
+                        raise WriterError("GEMINI_API_KEY is not valid. Make a new key at https://aistudio.google.com/apikey") from e
+                    if re.search(r" HTTP 4(?!29)", str(e)):
+                        break  # unknown/retired model etc.: retrying the same model will not help
+                    if re.search(r" HTTP (429|5\d\d)", str(e)) and attempt < retries:
+                        sleep(20 * (attempt + 1))  # Google is busy: give it time
+                        continue
                 if attempt < retries:
                     sleep(5 * (attempt + 1))
+        if best:
+            log(f"Using a slightly shorter story ({len(best['beats'])} beats)")
+            return best
+        if round_no == 0 and all(re.search(r" HTTP (429|5\d\d)", e) for e in errors[-3:]):
+            log("Gemini is busy; waiting 2 minutes and trying again")
+            sleep(120)
+            continue
+        break
     raise WriterError("Could not write a post:\n" + "\n".join(errors[-4:]))
 
 

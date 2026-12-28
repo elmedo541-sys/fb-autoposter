@@ -125,7 +125,7 @@ def test_reel_uses_no_schema_but_a_format_in_the_prompt(monkeypatch):
     assert writer.schema_for("image")["properties"]["headline"]
     fmt = writer.reel_format()
     example = json.loads(fmt.splitlines()[1])
-    assert len(writer.clean_beats(example, cfg())[1]) == 8   # the example itself is valid
+    assert len(writer.clean_beats(example, cfg())[1]) == 9   # the example itself is valid
     assert "saudi" in fmt and "wood" not in fmt.split("background:")[1].splitlines()[0]
     sent = {}
 
