@@ -117,7 +117,11 @@ def plan_next(history: list[dict], cfg: PageConfig, rnd: random.Random | None = 
         used = {h.get("lesson") for h in recent}
         kinds = [kind] if kind else list(getattr(cfg, "reel_kinds", None) or REEL_KINDS)
         last_kind = next((h.get("kind") for h in reversed(recent) if h.get("style") == "tips"), None)
-        kind = rnd.choice([k for k in kinds if k != last_kind] or kinds)
+        main = next((k for k in kinds if len(set(kinds)) > 1 and kinds.count(k) * 2 >= len(kinds)), None)
+        if main and main != last_kind:  # a kind listed for half of the slots comes every second reel
+            kind = main
+        else:
+            kind = rnd.choice([k for k in kinds if k != last_kind] or kinds)
         pool = {"inspire": INSPIRE_THEMES, "tips": TIP_TOPICS, "talk": TALK_TOPICS, "diskarte": DISKARTE_TOPICS}[kind]
         topic = rnd.choice([t for t in pool if t not in used] or pool)
         scenes = INSPIRE_PEOPLE if kind == "inspire" else SCENARIOS

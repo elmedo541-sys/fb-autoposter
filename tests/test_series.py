@@ -196,3 +196,13 @@ def test_hashtags_inside_the_caption_are_not_doubled():
     p = writer.clean_post(dict(POST, caption="Kwento ni Ana. #1 sa sipag!\n#Pera #Ipon", hashtags=["#Pera"]), cfg(), "reel",
                           {"part": 1, "parts": 1})
     assert writer.full_caption(p).count("#Pera") == 1 and p["caption"].endswith("#1 sa sipag!")
+
+
+def test_page_settings_make_every_second_reel_an_inspiration_story():
+    from autoposter.config import load_page_config
+    c, rnd, hist = load_page_config(), random.Random(5), []
+    for _ in range(12):
+        p = series.plan_next(hist, c, rnd)
+        hist.append({"format": "reel", "style": "tips", "kind": p["kind"], "lesson": p["lesson"], "series": "t"})
+    kinds = [h["kind"] for h in hist]
+    assert kinds[::2] == ["inspire"] * 6 and "inspire" not in kinds[1::2] and len(set(kinds)) >= 3

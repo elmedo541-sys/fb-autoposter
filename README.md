@@ -154,7 +154,7 @@ Pwede magbutang og daghang `- cron:` lines. Ang GitHub usahay malangan og pipila
 
 **Klase sa reel:** `reel_style` sa `page.yaml`: "tips" (money tips nga naay acting ug MALI vs TAMA), "story" (istorya nga naay Part 1, 2, 3), o "mix" (salitan). Ang itsura sa character: `char_style` "stick" o "round".
 
-**Inspiration story ug uban pa:** `reel_kinds` sa `page.yaml`: "inspire" (usa ka kompleto nga inspiration story matag reel), "tips", "talk", "diskarte". Magsalitan sila; tangtanga sa lista ang dili nimo gusto. Himo-himo ra ang mga istorya, ug naa kanay nota sa caption nga kathang-isip.
+**Inspiration story ug uban pa:** `reel_kinds` sa `page.yaml`: "inspire" (usa ka kompleto nga inspiration story matag reel), "tips", "talk", "diskarte". Magsalitan sila; tangtanga sa lista ang dili nimo gusto. Kung ang usa ka klase mao ang katunga sa lista (sama sa "inspire" karon), mogawas siya matag ikaduha nga reel. Himo-himo ra ang mga istorya, ug naa kanay nota sa caption nga kathang-isip.
 
 **Boses sa narrator:** usba sa `page.yaml`: `voice_rate` (kapaspas, "-10%" mas hinay) ug `voice_pitch` ("-8Hz" mas baga, "+0Hz" natural).
 
