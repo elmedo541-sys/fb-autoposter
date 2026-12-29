@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from .config import PageConfig
+from .config import REEL_KINDS, PageConfig
 
 CHARACTERS = [
     "jeepney driver", "tindera sa palengke", "call center agent", "OFW sa Saudi", "OFW na nurse sa Dubai",
@@ -52,6 +52,22 @@ DISKARTE_TOPICS = [
     "diskarte para tumaas ang sweldo o makakuha ng promotion", "resell, rent at repair: kita sa gamit na meron ka",
     "diskarte sa pagtitipid sa pamasahe at kuryente", "pag-iipon gamit ang alkansya challenge",
 ]
+INSPIRE_PEOPLE = [
+    "tindera ng gulay na nagpapaaral ng mga anak", "janitor na nag-aaral sa gabi", "delivery rider na may sakit ang nanay",
+    "tatay na nawalan ng trabaho sa pabrika", "single mom na naglalabada", "construction worker na gustong maging foreman",
+    "working student sa karinderya", "magsasaka na nasalanta ng bagyo ang ani", "OFW na umuwi nang walang ipon",
+    "tricycle driver na apat ang anak", "guro sa malayong barangay", "lola na nagtitinda ng kakanin",
+    "panganay na huminto sa pag-aaral para sa mga kapatid", "mangingisda na sira ang bangka",
+    "security guard na nagre-review para sa board exam", "PWD na nagsimula ng maliit na pagawaan",
+    "mag-asawang nalugi ang unang negosyo", "kasambahay na nangangarap ng sariling tindahan",
+]
+INSPIRE_THEMES = [
+    "bumangon pagkatapos malugi", "hindi hadlang ang edad para magsimula ulit", "sakripisyo ng magulang para sa pamilya",
+    "pagtatapos ng pag-aaral kahit mahirap", "maliit na hakbang araw-araw", "pagtutulungan ng pamilya at kapitbahay",
+    "pagiging tapat kahit gipit", "hindi pagsuko sa sunod-sunod na pagtanggi", "pagpapatawad at bagong simula",
+    "tiyaga at disiplina kaysa swerte", "pagtanaw ng utang na loob sa taong tumulong",
+    "paglaban sa hiya at sa sinasabi ng iba",
+]
 SCENARIOS = [
     "araw ng sweldo: dumating ang sweldo at sabay-sabay ang singil, gimik at sale",
     "may kamag-anak na biglang nangungutang para sa 'emergency'",
@@ -79,11 +95,13 @@ def last_series_entry(history: list[dict]) -> dict | None:
     return None
 
 
-def plan_next(history: list[dict], cfg: PageConfig, rnd: random.Random | None = None) -> dict:
+def plan_next(history: list[dict], cfg: PageConfig, rnd: random.Random | None = None,
+              kind: str | None = None) -> dict:
+    """kind forces one kind of tips-style reel (inspire, tips, talk, diskarte)."""
     rnd = rnd or random.Random()
     parts = max(1, cfg.series_parts)
     last = last_series_entry(history)
-    if last and parts > 1 and getattr(cfg, "reel_style", "story") != "tips" and int(last.get("part", 1)) < int(last.get("parts", parts)):
+    if not kind and last and parts > 1 and getattr(cfg, "reel_style", "story") != "tips" and int(last.get("part", 1)) < int(last.get("parts", parts)):
         series_entries = [h for h in history if h.get("series") == last["series"] and h.get("format") == "reel"]
         return {
             "style": "story", "series": last["series"], "part": int(last["part"]) + 1, "parts": int(last.get("parts", parts)),
@@ -92,18 +110,23 @@ def plan_next(history: list[dict], cfg: PageConfig, rnd: random.Random | None = 
             "story_so_far": [f"Part {h.get('part')}: {h.get('summary', h.get('title', ''))}" for h in series_entries],
         }
     recent = [h for h in history if h.get("format") == "reel"][-12:]
-    style = getattr(cfg, "reel_style", "story")
+    style = "tips" if kind else getattr(cfg, "reel_style", "story")
     if style == "mix":
         style = "story" if (recent and recent[-1].get("style") == "tips") else "tips"
     if style == "tips":
         used = {h.get("lesson") for h in recent}
-        kinds = ["tips", "talk", "diskarte"]
+        kinds = [kind] if kind else list(getattr(cfg, "reel_kinds", None) or REEL_KINDS)
         last_kind = next((h.get("kind") for h in reversed(recent) if h.get("style") == "tips"), None)
-        kind = rnd.choice([k for k in kinds if k != last_kind])
-        pool = {"tips": TIP_TOPICS, "talk": TALK_TOPICS, "diskarte": DISKARTE_TOPICS}[kind]
+        main = next((k for k in kinds if len(set(kinds)) > 1 and kinds.count(k) * 2 >= len(kinds)), None)
+        if main and main != last_kind:  # a kind listed for half of the slots comes every second reel
+            kind = main
+        else:
+            kind = rnd.choice([k for k in kinds if k != last_kind] or kinds)
+        pool = {"inspire": INSPIRE_THEMES, "tips": TIP_TOPICS, "talk": TALK_TOPICS, "diskarte": DISKARTE_TOPICS}[kind]
         topic = rnd.choice([t for t in pool if t not in used] or pool)
+        scenes = INSPIRE_PEOPLE if kind == "inspire" else SCENARIOS
         used_sc = {h.get("character") for h in recent}
-        scenario = rnd.choice([x for x in SCENARIOS if x not in used_sc] or SCENARIOS)
+        scenario = rnd.choice([x for x in scenes if x not in used_sc] or scenes)
         return {"style": "tips", "kind": kind, "series": "", "part": 1, "parts": 1, "character": scenario, "lesson": topic,
                 "cast": [], "story_so_far": [], "arc": {}}
     used_chars = {h.get("character") for h in recent}

@@ -16,6 +16,9 @@ class ConfigError(Exception):
     pass
 
 
+REEL_KINDS = ("inspire", "tips", "talk", "diskarte")
+
+
 @dataclass
 class PageConfig:
     page_name: str
@@ -35,6 +38,7 @@ class PageConfig:
     voice_rate: str = "+0%"
     render_style: str = "3d"             # 3d = blocky 3D people in 3D rooms, 2d = flat cartoon
     reel_style: str = "tips"             # tips = money tips with skits, story = story series, mix = both
+    reel_kinds: list = field(default_factory=lambda: list(REEL_KINDS))   # rotation used by reel_style "tips"
     char_style: str = "stick"            # stick = barangay style (thin arms/legs), round = old round heads
     voice_pitch: str = "-4Hz"            # a bit deeper = storyteller voice
     music_volume: float = 0.3
@@ -88,6 +92,8 @@ def load_page_config(path: Path | None = None) -> PageConfig:
         raise ConfigError('page.yaml: render_style must be "3d" or "2d"')
     if cfg.reel_style not in ("tips", "story", "mix"):
         raise ConfigError('page.yaml: reel_style must be "tips", "story" or "mix"')
+    if not cfg.reel_kinds or any(k not in REEL_KINDS for k in cfg.reel_kinds):
+        raise ConfigError(f"page.yaml: reel_kinds must be a list using only {REEL_KINDS}")
     if cfg.char_style not in ("stick", "round"):
         raise ConfigError('page.yaml: char_style must be "stick" or "round"')
     if not 0 <= cfg.music_volume <= 1:

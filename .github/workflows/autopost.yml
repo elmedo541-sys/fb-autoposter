@@ -12,6 +12,11 @@ on:
         required: false
         type: choice
         options: ["", "reel", "image", "text"]
+      kind:
+        description: "Kind of reel (leave empty for the rotation)"
+        required: false
+        type: choice
+        options: ["", "inspire", "tips", "talk", "diskarte"]
       dry_run:
         description: "Dry run: make the post but do not publish it"
         required: false
@@ -28,7 +33,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -56,6 +61,7 @@ jobs:
         run: |
           ARGS=""
           if [ -n "${{ inputs.format }}" ]; then ARGS="$ARGS --format ${{ inputs.format }}"; fi
+          if [ -n "${{ inputs.kind }}" ]; then ARGS="$ARGS --kind ${{ inputs.kind }}"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           python -m autoposter $ARGS
 

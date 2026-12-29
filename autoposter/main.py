@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from . import series, stock, tiktok
-from .config import FORMATS, ROOT, ConfigError, load_page_config, load_secrets
+from .config import FORMATS, REEL_KINDS, ROOT, ConfigError, load_page_config, load_secrets
 from .facebook import FacebookError, FacebookPage
 from .render import render_feed_image
 from .voice import speak
@@ -41,7 +41,8 @@ def choose_format(formats: list[str], today: dt.date) -> str:
     return formats[today.toordinal() % len(formats)]
 
 
-def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = None, log=print) -> dict:
+def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = None, log=print,
+        kind: str | None = None) -> dict:
     cfg = load_page_config()
     secrets = load_secrets(require_facebook=not dry_run)
     today = today or dt.datetime.now(PH_TZ).date()
@@ -54,9 +55,9 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
         page = FacebookPage(secrets.fb_page_id, secrets.fb_page_token, secrets.graph_version)
         log(f"Facebook token OK for Page: {page.whoami()['name']}")
 
-    plan = series.plan_next(history, cfg) if fmt == "reel" else None
+    plan = series.plan_next(history, cfg, kind=kind) if fmt == "reel" else None
     if plan:
-        log(f"{'Tips' if plan.get('style') == 'tips' else 'Story'}: {plan['series'] or 'NEW'} part {plan['part']}/{plan['parts']}"
+        log(f"{'Kind ' + plan['kind'] if plan.get('style') == 'tips' else 'Story'}: {plan['series'] or 'NEW'} part {plan['part']}/{plan['parts']}"
             + (f" | {plan['character']} | {plan['lesson']}" if not plan['series'] else ""))
     if plan and plan.get("style") != "tips" and not plan.get("arc"):
         plan["arc"] = write_outline(cfg, plan, secrets.gemini_api_key, secrets.gemini_model, log=log)
@@ -88,6 +89,9 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
     if fmt == "reel":
         result.update({k: post.get(k) for k in ("series", "part", "parts", "character", "lesson", "summary", "cast", "arc", "style", "kind")})
     if dry_run:
+        log("Caption:\n" + caption)
+        for b in post.get("beats", []):
+            log(f"  [{b['shot']}{' ' + b['item'] if b.get('item') else ''}] {b['narration']}")
         log(f"Dry run: nothing posted. Look in {workdir.relative_to(ROOT)}")
         return result
 
@@ -123,6 +127,7 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
 def cli(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="autoposter", description="Post to a Facebook Page automatically.")
     ap.add_argument("--format", choices=FORMATS, help="force a format instead of the daily rotation")
+    ap.add_argument("--kind", choices=REEL_KINDS, help="force a kind of reel instead of the rotation")
     ap.add_argument("--dry-run", action="store_true", help="make the post but do not publish it")
     ap.add_argument("--check", action="store_true", help="only check that the Facebook token works")
     args = ap.parse_args(argv)
@@ -132,7 +137,7 @@ def cli(argv: list[str] | None = None) -> int:
             info = FacebookPage(s.fb_page_id, s.fb_page_token, s.graph_version).whoami()
             print(f"OK: token can post to '{info['name']}' ({info['id']})")
             return 0
-        run(args.format, args.dry_run)
+        run(args.format, args.dry_run, kind=args.kind)
         return 0
     except (ConfigError, WriterError, FacebookError, VideoError, tiktok.TikTokError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
