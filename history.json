@@ -695,5 +695,60 @@
     ],
     "arc": {},
     "style": "tips"
+  },
+  {
+    "date": "2026-12-29",
+    "format": "reel",
+    "title": "Bahay o Sabong",
+    "post_id": "1211178101375686",
+    "series": "KWENTONG PERA AT NEGOSYO",
+    "part": 1,
+    "parts": 1,
+    "character": "kumpare na nag-aaya ng inuman at sabong tuwing Sabado",
+    "lesson": "paano mag-ipon para sa sariling bahay",
+    "summary": "Kahit anong pilit ng kumpare sa inuman at sabong tuwing Sabado, natuto si Nestor na unahin ang ipon para sa sariling bahay. Sa tamang disiplina at budget, naabot niya ang pangarap nang walang utang.",
+    "cast": [
+      {
+        "id": "nestor",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hat": "none",
+        "outfit": "polo",
+        "extras": [
+          "lanyard"
+        ],
+        "shirt": "#2E5B88"
+      },
+      {
+        "id": "kumpare",
+        "gender": "male",
+        "age": "adult",
+        "skin": "dark",
+        "hair": "curly",
+        "hat": "cap",
+        "outfit": "shirt",
+        "extras": [
+          "mustache"
+        ],
+        "shirt": "#C0392B"
+      },
+      {
+        "id": "tito",
+        "gender": "male",
+        "age": "old",
+        "skin": "light",
+        "hair": "gray",
+        "hat": "none",
+        "outfit": "shirt",
+        "extras": [
+          "glasses"
+        ],
+        "shirt": "#27AE60"
+      }
+    ],
+    "arc": {},
+    "style": "tips"
   }
 ]
