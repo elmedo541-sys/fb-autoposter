@@ -750,5 +750,46 @@
     ],
     "arc": {},
     "style": "tips"
+  },
+  {
+    "date": "2026-12-30",
+    "format": "reel",
+    "title": "ANG PANGARAP NI MATEO",
+    "post_id": "3099088443757785",
+    "series": "KWENTONG PANGARAP",
+    "part": 1,
+    "parts": 1,
+    "character": "janitor na nag-aaral sa gabi",
+    "lesson": "pagtatapos ng pag-aaral kahit mahirap",
+    "summary": "Si Mateo ay isang janitor sa araw at estudyante sa gabi na pinagsasabay ang paglilinis at pag-aaral para sa pamilya. Sa kabila ng pagod at hirap, nakamit niya ang kanyang diploma.",
+    "cast": [
+      {
+        "id": "mateo",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "short",
+        "hat": "cap",
+        "outfit": "uniform",
+        "extras": [
+          "lanyard"
+        ],
+        "shirt": "#2A4B7C"
+      },
+      {
+        "id": "nanay",
+        "gender": "female",
+        "age": "old",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "dress",
+        "extras": [],
+        "shirt": "#C0392B"
+      }
+    ],
+    "arc": {},
+    "style": "tips",
+    "kind": "inspire"
   }
 ]
