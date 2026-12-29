@@ -288,7 +288,9 @@ def inspire_instructions(cfg: PageConfig, plan: dict, scenario: str) -> list[str
         f"Main character: {scenario}. Theme: {plan['lesson']}. Invent a first name, age, place and family.",
         "Give it a short, moving title in series_title, e.g. 'ANG TINDERANG HINDI SUMUKO'.",
         "Flow:",
-        "1. HOOK (2 beats): the hardest or most surprising moment of the story, so people want to know what happened.",
+        "1. HOOK (2 beats): the hardest or most surprising moment of the story, with the name and one concrete detail, "
+        "then a question only the story can answer (e.g. 'Umiiyak si Nanay Luz habang tinatapon ang tatlong bilaong "
+        "kakanin. Bakit hindi pa rin siya tumigil?').",
         "2. LIFE BEFORE (4-5 beats): who the person is, their daily work, who they do it for and what they dream of.",
         "3. THE FALL (5-6 beats): one clear problem, shown step by step, until the lowest point: a quiet scene where "
         "they almost give up. Real feelings (pagod, hiya, takot), said in short dialogue.",
@@ -299,6 +301,11 @@ def inspire_instructions(cfg: PageConfig, plan: dict, scenario: str) -> list[str
         "6. THE PAYOFF (4-5 beats): a modest, believable win and a touching scene with the family that answers the hook.",
         "7. LESSON (1-2 beats): one simple line people will remember, closeup.",
         "8. ENDING (1 beat): shot 'ending' asking to share it with someone who needs hope, and follow the Page.",
+        "Dialogue: at least 7 beats quote what someone says, in the narration AND in the bubble "
+        "('Sabi ni Jun, \"Lola, ito po ang ipon ko.\"'). The spark and the payoff must be spoken by characters.",
+        "Tell it like a person telling a friend a story: each sentence follows from the one before (kaya, pero, "
+        "hanggang isang araw), every sentence is complete, and no two sentences in a row start the same way. Show one "
+        "specific scene instead of a general statement; keep life lessons for step 7 only.",
         "The story is made up: never say or hint that it is a true story, about a real person, or sent by a follower.",
         "The caption tells the heart of the story in 2-3 lines and asks viewers who inspires them.",
     ] + _common_tail()
@@ -435,7 +442,7 @@ ITEM_WORDS = [  # if the AI forgets the item, guess it from the words of the sen
     ("parcel", r"parcel|parsela|dumating ang order|delivery|package"),
     ("phone", r"shopee|lazada|online|cellphone|selpon|app|gcash|add to cart|cart|tumawag|text|chat|facebook"),
     ("receipt", r"listahan|resibo|bill|singil|budget|utang sa tindahan|kuryente|tubig"),
-    ("motorbike", r"motor|rider|habal|tricycle"), ("food", r"kain|pagkain|ulam|kanin|merienda|grocery|palengke"),
+    ("motorbike", r"motor|rider|habal|tricycle"), ("food", r"kain|pagkain|ulam|kanin|merienda|grocery|palengke|kakanin|puto|bigas|gulay|isda"),
     ("money", r"₱|pera|sweldo|kita|bayad|pautang|libo|piso"),
 ]
 
@@ -466,6 +473,7 @@ def clean_beats(raw: dict, cfg: PageConfig, require_rule: bool = True) -> tuple[
     beats = []
     for b in raw.get("beats", [])[:45]:
         narration = _s(b.get("narration"))
+        narration = narration[:1].upper() + narration[1:]
         if not narration:
             continue
         chars = []
