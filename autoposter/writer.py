@@ -186,6 +186,8 @@ def stage_plan(part: int, parts: int) -> list[str]:
 def tips_instructions(cfg: PageConfig, plan: dict) -> list[str]:
     scenario = plan.get("character") or "araw ng sweldo"
     kind = plan.get("kind", "tips")
+    if kind == "inspire":
+        return inspire_instructions(cfg, plan, scenario)
     if kind == "talk":
         return talk_instructions(cfg, plan, scenario)
     if kind == "diskarte":
@@ -274,6 +276,31 @@ def diskarte_instructions(cfg: PageConfig, plan: dict, scenario: str) -> list[st
         "4. RESULT (2-3 beats): realistic numbers after weeks or months; say it takes effort.",
         "5. ENDING (1-2 beats): shot 'ending' asking to share, save and follow.",
         "The caption lists the steps and asks viewers for their own diskarte.",
+    ] + _common_tail()
+
+
+def inspire_instructions(cfg: PageConfig, plan: dict, scenario: str) -> list[str]:
+    return [
+        f"The reel is an animated cartoon INSPIRATIONAL STORY of {cfg.reel_beats} beats (90-120 seconds; you MUST "
+        f"write all {cfg.reel_beats} beats), told by one warm narrator. It is ONE complete story that starts and ends "
+        "in this reel (no Part 2). It is a story, NOT a list of tips: no 'rule' shots, no 'compare' shots, no "
+        "'Tip number one', no lecture.",
+        f"Main character: {scenario}. Theme: {plan['lesson']}. Invent a first name, age, place and family.",
+        "Give it a short, moving title in series_title, e.g. 'ANG TINDERANG HINDI SUMUKO'.",
+        "Flow:",
+        "1. HOOK (2 beats): the hardest or most surprising moment of the story, so people want to know what happened.",
+        "2. LIFE BEFORE (4-5 beats): who the person is, their daily work, who they do it for and what they dream of.",
+        "3. THE FALL (5-6 beats): one clear problem, shown step by step, until the lowest point: a quiet scene where "
+        "they almost give up. Real feelings (pagod, hiya, takot), said in short dialogue.",
+        "4. THE SPARK (3-4 beats): something small and human gives them strength: a child's words, a neighbor's "
+        "help, an old promise.",
+        "5. THE CLIMB (7-9 beats): what they DO, day after day, with time passing (weeks, months, years), at least "
+        "one new setback, and small wins. Their own effort causes the change, not luck, a rich stranger or a miracle.",
+        "6. THE PAYOFF (4-5 beats): a modest, believable win and a touching scene with the family that answers the hook.",
+        "7. LESSON (1-2 beats): one simple line people will remember, closeup.",
+        "8. ENDING (1 beat): shot 'ending' asking to share it with someone who needs hope, and follow the Page.",
+        "The story is made up: never say or hint that it is a true story, about a real person, or sent by a follower.",
+        "The caption tells the heart of the story in 2-3 lines and asks viewers who inspires them.",
     ] + _common_tail()
 
 
@@ -538,6 +565,9 @@ def ending_beat(cfg: PageConfig, cast: list[dict]) -> dict:
             "bottom_label": "", "narration": cta.rstrip(".!") + "!", "highlight": ["i-share", "i-follow"]}
 
 
+FICTION_NOTE = "(Kathang-isip na kwento para magbigay ng inspirasyon.)"
+
+
 def apply_plan(post: dict, plan: dict) -> dict:
     """Make the reel match the series plan whatever the AI wrote: same cast looks, the right PART number,
     the series title on the first pill, and the right ending sign."""
@@ -551,7 +581,9 @@ def apply_plan(post: dict, plan: dict) -> dict:
     if post["style"] == "tips":
         for b in post["beats"]:
             if b["shot"] == "rule":
-                b["rule_label"] = "TIP"
+                b["rule_label"] = "ARAL" if post["kind"] == "inspire" else "TIP"
+    if post["kind"] == "inspire" and FICTION_NOTE not in post["caption"]:
+        post["caption"] += "\n\n" + FICTION_NOTE
     if plan.get("cast"):
         saved = {c["id"]: c for c in plan["cast"]}
         post["cast"] = [saved.get(c["id"], c) for c in post["cast"]]
@@ -598,7 +630,8 @@ def clean_post(raw: dict, cfg: PageConfig, fmt: str = "image", plan: dict | None
         final_of_long = plan["parts"] >= 3 and plan["part"] == plan["parts"]
         short = None
         try:
-            post["cast"], post["beats"] = clean_beats(raw, cfg, require_rule=not final_of_long)
+            post["cast"], post["beats"] = clean_beats(
+                raw, cfg, require_rule=not final_of_long and plan.get("kind") != "inspire")
         except TooShort as e:
             short = e
             post["cast"], post["beats"] = e.post["cast"], e.post["beats"]
