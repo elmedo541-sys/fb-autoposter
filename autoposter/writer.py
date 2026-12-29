@@ -622,7 +622,7 @@ def clean_post(raw: dict, cfg: PageConfig, fmt: str = "image", plan: dict | None
             tags.append(t)
     post = {
         "title": _s(raw.get("title")),
-        "caption": _s(raw.get("caption")),
+        "caption": re.sub(r"(\s*#\w+)+\s*$", "", _s(raw.get("caption"))),  # hashtags are added once, later
         "hashtags": tags[: cfg.max_hashtags],
     }
     for key in ("title", "caption"):

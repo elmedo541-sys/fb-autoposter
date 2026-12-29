@@ -190,3 +190,9 @@ def test_timeouts_count_as_busy_and_get_a_second_round(monkeypatch):
     monkeypatch.setattr(writer.requests, "post", fake_post)
     post = writer.write_post(cfg(), "reel", "K", "m", [], "d", sleep=waits.append, log=lambda *_: None)
     assert post["title"] and 120 in waits
+
+
+def test_hashtags_inside_the_caption_are_not_doubled():
+    p = writer.clean_post(dict(POST, caption="Kwento ni Ana. #1 sa sipag!\n#Pera #Ipon", hashtags=["#Pera"]), cfg(), "reel",
+                          {"part": 1, "parts": 1})
+    assert writer.full_caption(p).count("#Pera") == 1 and p["caption"].endswith("#1 sa sipag!")
