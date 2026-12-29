@@ -28,10 +28,12 @@ class PageConfig:
     avoid: list[str] = field(default_factory=list)
     call_to_action: str = ""
     max_hashtags: int = 5
+    always_hashtags: list = field(default_factory=list)   # added to every post, exactly as written
     formats: list[str] = field(default_factory=lambda: ["image", "reel", "text"])
     reel_beats: int = 26
     voice: str = "fil-PH-AngeloNeural"   # free Microsoft Edge voice (male); fil-PH-BlessicaNeural = female
     voice_rate: str = "+0%"
+    render_style: str = "3d"             # 3d = blocky 3D people in 3D rooms, 2d = flat cartoon
     reel_style: str = "tips"             # tips = money tips with skits, story = story series, mix = both
     char_style: str = "stick"            # stick = barangay style (thin arms/legs), round = old round heads
     voice_pitch: str = "-4Hz"            # a bit deeper = storyteller voice
@@ -82,6 +84,8 @@ def load_page_config(path: Path | None = None) -> PageConfig:
         raise ConfigError("page.yaml: reel_beats must be 8-45")
     if not re.fullmatch(r"[+-]\d{1,2}Hz", str(cfg.voice_pitch)):
         raise ConfigError('page.yaml: voice_pitch must look like "-4Hz" or "+0Hz"')
+    if cfg.render_style not in ("3d", "2d"):
+        raise ConfigError('page.yaml: render_style must be "3d" or "2d"')
     if cfg.reel_style not in ("tips", "story", "mix"):
         raise ConfigError('page.yaml: reel_style must be "tips", "story" or "mix"')
     if cfg.char_style not in ("stick", "round"):

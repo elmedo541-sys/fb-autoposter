@@ -393,3 +393,20 @@ def test_real_run_posts_and_records_history(sandbox, monkeypatch):
     assert posted["img"].name == "post.jpg" and "#ipon" in posted["cap"]
     hist = json.loads((sandbox / "history.json").read_text())
     assert hist[-1]["post_id"] == "123_1" and hist[-1]["title"] == POST["title"]
+
+
+def test_item_is_shown_for_what_the_sentence_says():
+    from autoposter import writer
+    assert writer.guess_item("Binuksan niya ang wallet niya") == "wallet"
+    assert writer.guess_item("May flash sale sa Shopee") == "phone"
+    assert writer.guess_item("Nagkuwentuhan sila") == ""
+    from autoposter import video3d
+    item = video3d.choose_loop({"id": "a", "item": "wallet"}, True)[1]
+    assert item in ("wallet", "talk")
+
+
+def test_item_cards_exist_for_every_item():
+    from autoposter import actor3d, writer
+    for item in writer.ITEMS:
+        assert actor3d.has_prop(item), item
+        assert actor3d.item_card(item).width > 100
