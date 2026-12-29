@@ -171,3 +171,22 @@ def test_reel_kinds_setting_limits_rotation():
     c = cfg(reel_style="tips", reel_kinds=["inspire"])
     hist = [{"format": "reel", "style": "tips", "kind": "inspire", "series": "t"}]
     assert series.plan_next(hist, c)["kind"] == "inspire"
+
+
+def test_timeouts_count_as_busy_and_get_a_second_round(monkeypatch):
+    import json
+    import requests
+    from tests.test_autoposter import FakeResp
+    calls, waits = [], []
+
+    def fake_post(*a, **k):
+        calls.append(1)
+        if waits.count(120):
+            return FakeResp(200, {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(POST)}]}}]})
+        if len(calls) % 3 == 0:
+            raise requests.ReadTimeout("Read timed out. (read timeout=180)")
+        return FakeResp(503, {"error": "busy"})
+
+    monkeypatch.setattr(writer.requests, "post", fake_post)
+    post = writer.write_post(cfg(), "reel", "K", "m", [], "d", sleep=waits.append, log=lambda *_: None)
+    assert post["title"] and 120 in waits

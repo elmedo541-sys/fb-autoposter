@@ -704,6 +704,11 @@ def write_outline(cfg: PageConfig, plan: dict, api_key: str, model: str, sleep=t
     return {}
 
 
+def _busy(error: str) -> bool:
+    """Google is overloaded: an HTTP 429/5xx, or no answer in time."""
+    return bool(re.search(r" HTTP (429|5\d\d)|timed out", error))
+
+
 def write_post(cfg: PageConfig, fmt: str, api_key: str, model: str,
                recent_titles: list[str], today: str, retries: int = 2, sleep=time.sleep,
                plan: dict | None = None, log=print) -> dict:
@@ -732,7 +737,7 @@ def write_post(cfg: PageConfig, fmt: str, api_key: str, model: str,
                         raise WriterError("GEMINI_API_KEY is not valid. Make a new key at https://aistudio.google.com/apikey") from e
                     if re.search(r" HTTP 4(?!29)", str(e)):
                         break  # unknown/retired model etc.: retrying the same model will not help
-                    if re.search(r" HTTP (429|5\d\d)", str(e)) and attempt < retries:
+                    if _busy(str(e)) and attempt < retries:
                         sleep(20 * (attempt + 1))  # Google is busy: give it time
                         continue
                 if attempt < retries:
@@ -740,7 +745,7 @@ def write_post(cfg: PageConfig, fmt: str, api_key: str, model: str,
         if best:
             log(f"Using a slightly shorter story ({len(best['beats'])} beats)")
             return best
-        if round_no == 0 and all(re.search(r" HTTP (429|5\d\d)", e) for e in errors[-3:]):
+        if round_no == 0 and all(_busy(e) for e in errors[-3:]):
             log("Gemini is busy; waiting 2 minutes and trying again")
             sleep(120)
             continue
