@@ -4,7 +4,7 @@ on:
   schedule:
     # Times are UTC. 01:00 UTC = 9:00 AM Philippine time. Add more lines for more posts per day,
     # e.g. "0 11 * * *" = 7:00 PM PH time.
-    - cron: "0 1,4,10,13 * * *"
+    - cron: "0 1,4,10,13 * * *"   # 9 AM, 12 NN, 6 PM, 9 PM Philippine time
   workflow_dispatch:
     inputs:
       format:
@@ -49,6 +49,10 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.format }}" ]; then ARGS="$ARGS --format ${{ inputs.format }}"; fi
@@ -65,7 +69,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save history
-        if: success()
+        if: always()
         run: |
           git config user.name "autoposter-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

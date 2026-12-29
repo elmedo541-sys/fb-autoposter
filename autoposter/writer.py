@@ -98,6 +98,10 @@ def reel_format() -> str:
         "the scene, walk_out = leaves at the end, run_in = rushes in, sit = sits on a bench, give = hands money to "
         "someone, work = works with a hammer, count = counts money, jump = jumps for joy. Do not let everyone "
         "just stand: pick the action that shows what happens in the sentence.",
+        f"- item (per beat): the object the sentence talks about, so viewers SEE it: {_opts(ITEMS)} or none. "
+        "If the narration says he looks at his wallet, item = wallet; Shopee/GCash/calls = phone; a debt list or "
+        "bills = receipt; savings = piggy; an order arrives = parcel. The picture must always show what the "
+        "sentence says (item, action, expression, bubble).",
         "- shot 'compare': split screen, top half = the WRONG way (top_label e.g. 'MALI'), bottom half = the RIGHT "
         "way (bottom_label e.g. 'TAMA'); characters[0] is shown on top, characters[1] at the bottom (it may be "
         "the same person twice).",
@@ -181,8 +185,13 @@ def stage_plan(part: int, parts: int) -> list[str]:
 
 def tips_instructions(cfg: PageConfig, plan: dict) -> list[str]:
     scenario = plan.get("character") or "araw ng sweldo"
+    kind = plan.get("kind", "tips")
+    if kind == "talk":
+        return talk_instructions(cfg, plan, scenario)
+    if kind == "diskarte":
+        return diskarte_instructions(cfg, plan, scenario)
     return [
-        f"The reel is an animated cartoon MONEY TIPS video of {cfg.reel_beats} beats (60-100 seconds; you MUST write "
+        f"The reel is an animated cartoon MONEY TIPS video of {cfg.reel_beats} beats (90-120 seconds; you MUST write "
         f"all {cfg.reel_beats} beats), told by one narrator, like viral Filipino 'pera tips' reels. The tips are "
         "taught through ONE complete real-life SCENARIO that starts and ends in this reel (no Part 2).",
         f"Scenario: {scenario}. Money topic: {plan['lesson']}. Adapt the scenario so the tips fit it naturally.",
@@ -203,6 +212,7 @@ def tips_instructions(cfg: PageConfig, plan: dict) -> list[str]:
         "5. ENDING (1-2 beats): shot 'ending' asking to share, save and follow the Page.",
         "Narration: short spoken Taglish sentences, 'Tip number one...', practical and specific, warm and a bit "
         "funny. No get-rich-quick promises, no invented statistics, realistic peso amounts.",
+    ] + REALISM + [
         "Pick backgrounds that fit the scenario (barangay, sari_sari, market, room, office, city_street...).",
         "The caption retells the scenario in one line, lists the tips in short lines, and asks viewers what they "
         "would do.",
@@ -210,12 +220,69 @@ def tips_instructions(cfg: PageConfig, plan: dict) -> list[str]:
     ]
 
 
+REALISM = [
+    "Make it REALISTIC, like something that really happens to a Filipino family: believable sweldo and prices "
+    "(e.g. rider ₱600-900 a day, minimum wage ~₱645 a day in NCR, rice ~₱50/kg, Meralco bill ₱1,500-3,000), "
+    "cause and effect that makes sense, real feelings (hiya, pagod, takot), small steps and setbacks, time passing "
+    "(weeks or months) before results. No sudden miracles, no lottery, no rich-quick endings.",
+    "Every sentence must be something the cartoon can SHOW in that beat; do not mention objects that are not the "
+    "beat's item or in its bubble.",
+]
+
+
+def _common_tail() -> list[str]:
+    return REALISM + [
+        "Characters MOVE: use actions (walk_in, give, count, sit, work, jump...) and speech bubbles in most beats.",
+        "Narration: short spoken Taglish sentences, practical and specific, warm and a bit funny. No get-rich-quick "
+        "promises, no invented statistics, realistic peso amounts. Fictional people only.",
+        "Pick backgrounds that fit (barangay, sari_sari, market, room, office, city_street...).",
+        "Also return series_title and summary (2 sentences).",
+    ]
+
+
+def talk_instructions(cfg: PageConfig, plan: dict, scenario: str) -> list[str]:
+    return [
+        f"The reel is an animated cartoon MONEY TALK video of {cfg.reel_beats} beats (90-120 seconds; you MUST write "
+        f"all {cfg.reel_beats} beats): two or three ordinary Filipinos argue about a money question in a real "
+        "situation, and the viewer hears both sides before a fair answer.",
+        f"Question: {plan['lesson']}. Situation to set it in (adapt freely): {scenario}.",
+        "Give it a catchy title in series_title, e.g. 'IPON O ENJOY? MAG-AWAY ANG MAG-BARKADA'.",
+        "Flow:",
+        "1. HOOK (2 beats): the question asked straight to the viewer, with the situation.",
+        "2. SIDE A (4-6 beats): one character defends one side with real reasons and peso examples, in bubbles.",
+        "3. SIDE B (4-6 beats): the other answers back; let it get a bit heated and funny ('compare' shots fit).",
+        "4. THE FAIR ANSWER (5-7 beats): a wise friend sums up with 2-3 practical rules (use 'rule' shots, "
+        "rule_number 1-3) and a concrete peso example of each.",
+        "5. QUESTION TO VIEWERS + ENDING (2 beats): 'Ikaw, team ipon o team enjoy? Comment ka!' then shot 'ending'.",
+        "The caption asks viewers to pick a side in the comments.",
+    ] + _common_tail()
+
+
+def diskarte_instructions(cfg: PageConfig, plan: dict, scenario: str) -> list[str]:
+    return [
+        f"The reel is an animated cartoon MONEY DISKARTE video of {cfg.reel_beats} beats (90-120 seconds; you MUST "
+        f"write all {cfg.reel_beats} beats): a clever, legal, realistic Pinoy diskarte to earn or save money, "
+        "shown through one person who tries it.",
+        f"Diskarte topic: {plan['lesson']}. Situation to start from (adapt freely): {scenario}.",
+        "Give it a catchy title in series_title, e.g. 'DISKARTE NI ALING NENA: ₱500 NAGING ₱5,000'.",
+        "Flow:",
+        "1. HOOK (2 beats): the result first ('Paano kumita si Jun ng ₱8,000 sa isang buwan gamit lang ang cellphone?').",
+        "2. PROBLEM (3-4 beats): who they are and why they need money.",
+        "3. THE DISKARTE STEP BY STEP (3-4 steps, 4-5 beats each): a 'rule' shot per step (rule_number = step), "
+        "then the person doing it with actions, a realistic peso cost or income ('list' visual for costs vs "
+        "kita is good), and one honest problem they meet and how they solve it.",
+        "4. RESULT (2-3 beats): realistic numbers after weeks or months; say it takes effort.",
+        "5. ENDING (1-2 beats): shot 'ending' asking to share, save and follow.",
+        "The caption lists the steps and asks viewers for their own diskarte.",
+    ] + _common_tail()
+
+
 def reel_instructions(cfg: PageConfig, plan: dict) -> list[str]:
     if plan.get("style") == "tips":
         return tips_instructions(cfg, plan)
     part, parts = plan["part"], plan["parts"]
     lines = [
-        f"The reel is an animated cartoon STORY of {cfg.reel_beats} beats (60-100 seconds; you MUST write all "
+        f"The reel is an animated cartoon STORY of {cfg.reel_beats} beats (90-120 seconds; you MUST write all "
         f"{cfg.reel_beats} beats), told by one narrator, in the style of viral Filipino 'kwentong pera' reels. "
         "Each beat is ONE short spoken sentence with one simple shot. The characters are fictional ordinary "
         "Filipinos with first names (never real people).",
@@ -335,6 +402,23 @@ def _s(v) -> str:
 
 
 SHOTS = ("scene", "rule", "call", "compare", "ending")
+ITEMS = ("wallet", "money", "phone", "parcel", "piggy", "receipt", "motorbike", "food")
+ITEM_WORDS = [  # if the AI forgets the item, guess it from the words of the sentence
+    ("wallet", r"wallet|pitaka|pitaka|bulsa"), ("piggy", r"alkansya|piggy|ipunan"),
+    ("parcel", r"parcel|parsela|dumating ang order|delivery|package"),
+    ("phone", r"shopee|lazada|online|cellphone|selpon|app|gcash|add to cart|cart|tumawag|text|chat|facebook"),
+    ("receipt", r"listahan|resibo|bill|singil|budget|utang sa tindahan|kuryente|tubig"),
+    ("motorbike", r"motor|rider|habal|tricycle"), ("food", r"kain|pagkain|ulam|kanin|merienda|grocery|palengke"),
+    ("money", r"₱|pera|sweldo|kita|bayad|pautang|libo|piso"),
+]
+
+
+def guess_item(text: str) -> str:
+    low = text.lower()
+    for item, pat in ITEM_WORDS:
+        if re.search(pat, low):
+            return item
+    return ""
 
 
 def _choice(v, options, default):
@@ -405,6 +489,7 @@ def clean_beats(raw: dict, cfg: PageConfig, require_rule: bool = True) -> tuple[
             "narration": narration,
             "highlight": [_s(h) for h in (b.get("highlight") or [])[:3] if _s(h)],
             "mood": _choice(_s(b.get("mood")).lower(), MOODS, ""),
+            "item": _choice(_s(b.get("item")).lower(), ITEMS, "") or (guess_item(narration) if b.get("item") is None else ""),
         })
     beats = [part for b in beats for part in split_long_beat(b)]
     if len(beats) < 8:
@@ -462,6 +547,7 @@ def apply_plan(post: dict, plan: dict) -> dict:
     post["character"], post["lesson"] = plan.get("character", ""), plan.get("lesson", "")
     post["arc"] = plan.get("arc") or {}
     post["style"] = plan.get("style") or "story"
+    post["kind"] = plan.get("kind", "")
     if post["style"] == "tips":
         for b in post["beats"]:
             if b["shot"] == "rule":
@@ -629,6 +715,8 @@ def write_post(cfg: PageConfig, fmt: str, api_key: str, model: str,
     raise WriterError("Could not write a post:\n" + "\n".join(errors[-4:]))
 
 
-def full_caption(post: dict) -> str:
-    tags = " ".join(post["hashtags"])
+def full_caption(post: dict, always: list | None = None) -> str:
+    extra = [t if str(t).startswith("#") else "#" + str(t) for t in (always or []) if str(t).strip()]
+    seen = {t.lower() for t in extra}
+    tags = " ".join([t for t in post["hashtags"] if t.lower() not in seen] + extra)
     return post["caption"] + ("\n\n" + tags if tags else "")

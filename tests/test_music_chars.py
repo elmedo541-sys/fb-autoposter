@@ -99,3 +99,37 @@ def test_both_character_styles_draw():
                 spr = cartoon.character_sprite(spec, cartoon.EXPRESSIONS[i % 8], pose, cartoon.PROPS[i % 5], scale=0.5)
                 assert spr.getbbox() and "head" in spr.info
     assert cartoon.background("barangay").size == (1080, 1920)
+
+
+def test_3d_people_move_and_get_their_colours():
+    from autoposter import actor3d as A, video3d
+    assert video3d.available()
+    lk = A.look({"id": "ana", "gender": "female", "hair": "long", "shirt": "#E58FB0", "hat": "cap"})
+    a, _ = A.frame(lk, "walk", 0)
+    b, _ = A.frame(lk, "walk", 3)
+    assert a.size == b.size and a.tobytes() != b.tobytes()            # the body really moves
+    px = [p for p in a.convert("RGBA").getdata() if p[3] > 200]
+    assert any(r > 180 and g < 170 and b_ > 120 for r, g, b_, _ in px)  # pink shirt shows up
+    for loop in ("idle", "talk", "walk", "run", "give", "count", "celebrate", "wave", "sad", "think", "point",
+                 "angry", "sit", "phone"):
+        assert A.has_loop(loop)
+
+
+def test_3d_beat_frames():
+    from autoposter import video3d
+    from tests.test_autoposter import POST, cfg
+    p = writer.clean_post(POST, cfg(), "reel")
+    cast = {c["id"]: c for c in p["cast"]}
+    for i, b in enumerate(p["beats"]):
+        if b["shot"] == "rule":
+            continue
+        bt = video3d.Beat3D(b, cast, 2.0, 1.5, [], i)
+        f0, f1 = bt.frame(0.1), bt.frame(1.2)
+        assert f0.size == (1080, 1920) and f0.tobytes() != f1.tobytes()
+
+
+def test_always_hashtags_added_once():
+    from autoposter.config import load_page_config
+    c = load_page_config()
+    cap = writer.full_caption({"caption": "Hi", "hashtags": ["#PeraTips", "#FBreels"]}, c.always_hashtags)
+    assert cap.endswith("#PeraTips #fypシ #fypシ\u309aviralシ #reelsviralシ #fbreels")

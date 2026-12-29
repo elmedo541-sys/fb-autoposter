@@ -13,6 +13,7 @@ from PIL import Image
 
 from . import cartoon as C
 from . import music as moodmusic
+from . import video3d
 from .voice import audio_seconds, speak, word_times
 
 FPS = 24
@@ -316,7 +317,7 @@ def build_audio(beat_audio: list[tuple[Path | None, float]], music: Path | None,
 
 def make_reel(post: dict, workdir: Path, voice: str = "", voice_rate: str = "+0%",
               music_dir: Path | None = None, music_volume: float = 0.0, log=print, tts=speak,
-              char_style: str = "stick") -> Path:
+              char_style: str = "stick", render_style: str = "3d") -> Path:
     if not shutil.which("ffmpeg"):
         raise VideoError("ffmpeg is not installed")
     cast = {c["id"]: dict(c, style=char_style) for c in post["cast"]}
@@ -345,11 +346,17 @@ def make_reel(post: dict, workdir: Path, voice: str = "", voice_rate: str = "+0%
            "-i", str(audio), "-map", "0:v", "-map", "1:a",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
            "-c:a", "copy", "-shortest", "-movflags", "+faststart", str(out)]
+    use3d = render_style == "3d" and video3d.available()
+    if render_style == "3d" and not use3d:
+        log("3D pictures are missing; using the 2D cartoon style")
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     frames, err = 0, ""
     try:
-        for b, (_, dur), (speech, times) in zip(post["beats"], beat_audio, timing):
-            beat = Beat(b, cast, dur, speech, times)
+        for i, (b, (_, dur), (speech, times)) in enumerate(zip(post["beats"], beat_audio, timing)):
+            if use3d and b["shot"] != "rule":
+                beat = video3d.Beat3D(b, cast, dur, speech, times, i)
+            else:
+                beat = Beat(b, cast, dur, speech, times)
             n = round((frames / FPS + dur) * FPS) - frames  # keeps video in step with the audio
             for k in range(n):
                 proc.stdin.write(beat.frame(k / FPS).tobytes())

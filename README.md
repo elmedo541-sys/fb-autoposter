@@ -148,6 +148,10 @@ Pwede magbutang og daghang `- cron:` lines. Ang GitHub usahay malangan og pipila
 
 **Gitas-on sa reel:** `reel_beats` (26 ≈ 1.5 minutos).
 
+**3D nga itsura:** `render_style: "3d"` sa `page.yaml` (default). Blocky 3D nga mga character nga molakaw, mostorya, mohatag ug moihap og kwarta, mosaulog, ug uban pa, sulod sa 3D nga balay, barangay, tindahan o opisina. Ang mga lihok daan nang gihimo (naa sa `autoposter/assets3d/`), busa libre ug paspas gihapon sa GitHub. `"2d"` = ang daan nga cartoon.
+
+**Makita ang gihisgutan:** kung ang linya mohisgot og pitaka, kwarta, cellphone/Shopee, parsela, alkansya, listahan/bill, motor o pagkaon, makita kini sa eksena: gunitan sa character (pitaka, cellphone screen, parsela) ug ipakita usab sa lingin nga card sa taas. Ang AI gisultihan pud nga himoon ang story nga realistic: tinuod nga presyo ug sweldo, hinay-hinay nga pagbag-o, walay milagro.
+
 **Klase sa reel:** `reel_style` sa `page.yaml`: "tips" (money tips nga naay acting ug MALI vs TAMA), "story" (istorya nga naay Part 1, 2, 3), o "mix" (salitan). Ang itsura sa character: `char_style` "stick" o "round".
 
 **Boses sa narrator:** usba sa `page.yaml`: `voice_rate` (kapaspas, "-10%" mas hinay) ug `voice_pitch` ("-8Hz" mas baga, "+0Hz" natural).

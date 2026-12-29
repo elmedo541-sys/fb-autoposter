@@ -1,0 +1,30 @@
+name: Connect TikTok
+
+# Run once without anything to get the TikTok sign-in link, then again with the address you landed on.
+on:
+  workflow_dispatch:
+    inputs:
+      redirected_address:
+        description: "The full address after you pressed Authorize on TikTok (leave empty the first time)"
+        required: false
+        type: string
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Connect
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REDIRECT_URI: ${{ secrets.TIKTOK_REDIRECT_URI }}
+          GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+          REDIRECTED_ADDRESS: ${{ inputs.redirected_address }}
+        run: python -m autoposter.tiktok

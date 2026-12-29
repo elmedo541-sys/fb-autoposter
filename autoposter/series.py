@@ -39,6 +39,19 @@ TIP_TOPICS = [
 ]
 
 
+TALK_TOPICS = [
+    "ipon muna o enjoy habang bata?", "dapat bang magpautang sa kamag-anak?", "mag-asawa: sino ang hahawak ng pera?",
+    "rent o hulugan na bahay?", "magkano dapat ang padala ng anak sa magulang?", "credit card: kaibigan o kaaway?",
+    "negosyo o trabaho sa abroad?", "worth it ba ang iPhone na hulugan?", "paluwagan: safe ba o hindi?",
+    "dapat bang sabihin sa pamilya ang sweldo mo?", "ipon sa bangko, MP2 o alkansya?", "bonus: gastos o ipon?",
+]
+DISKARTE_TOPICS = [
+    "pagkakakitaan gamit ang cellphone lang", "diskarte sa maliit na puhunan: ₱500 to ₱5,000",
+    "paano magbenta sa kapitbahay at sa Facebook Marketplace", "sulit na diskarte sa grocery at palengke",
+    "diskarte ng tindera para hindi malugi sa utang ng suki", "side hustle tuwing weekend",
+    "diskarte para tumaas ang sweldo o makakuha ng promotion", "resell, rent at repair: kita sa gamit na meron ka",
+    "diskarte sa pagtitipid sa pamasahe at kuryente", "pag-iipon gamit ang alkansya challenge",
+]
 SCENARIOS = [
     "araw ng sweldo: dumating ang sweldo at sabay-sabay ang singil, gimik at sale",
     "may kamag-anak na biglang nangungutang para sa 'emergency'",
@@ -84,10 +97,14 @@ def plan_next(history: list[dict], cfg: PageConfig, rnd: random.Random | None = 
         style = "story" if (recent and recent[-1].get("style") == "tips") else "tips"
     if style == "tips":
         used = {h.get("lesson") for h in recent}
-        topic = rnd.choice([t for t in TIP_TOPICS if t not in used] or TIP_TOPICS)
+        kinds = ["tips", "talk", "diskarte"]
+        last_kind = next((h.get("kind") for h in reversed(recent) if h.get("style") == "tips"), None)
+        kind = rnd.choice([k for k in kinds if k != last_kind])
+        pool = {"tips": TIP_TOPICS, "talk": TALK_TOPICS, "diskarte": DISKARTE_TOPICS}[kind]
+        topic = rnd.choice([t for t in pool if t not in used] or pool)
         used_sc = {h.get("character") for h in recent}
         scenario = rnd.choice([x for x in SCENARIOS if x not in used_sc] or SCENARIOS)
-        return {"style": "tips", "series": "", "part": 1, "parts": 1, "character": scenario, "lesson": topic,
+        return {"style": "tips", "kind": kind, "series": "", "part": 1, "parts": 1, "character": scenario, "lesson": topic,
                 "cast": [], "story_so_far": [], "arc": {}}
     used_chars = {h.get("character") for h in recent}
     used_lessons = {h.get("lesson") for h in recent}

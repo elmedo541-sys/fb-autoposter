@@ -30,13 +30,14 @@ avoid:
 
 call_to_action: "I-follow ang page para sa bagong kwento araw-araw"
 max_hashtags: 5
+always_hashtags: ["#fypシ", "#fypシ\u309aviralシ", "#reelsviralシ", "#fbreels"]   # kanunay iapil sa matag post
 
 # Rotation kada adlaw: image -> reel -> text -> image ...
 # (Daily rotation. Use only: image, reel, text)
 formats: [reel]
 
 # Reels: cartoon nga istorya (hook -> problema -> RULE #1-3 -> pagsulay -> resulta -> aral -> i-share)
-reel_beats: 26          # gidaghanon sa eksena; 26 = mga 1.5 minutos
+reel_beats: 34          # dugay sa reel: mga 3 segundos matag beat (34 = mga 1.5 hangtod 2 minutos)
 
 series_parts: 3         # matag istorya kay 3 ka parts (Part 1, 2, 3). 1 = kompleto nga istorya matag reel
 # Kinsa ang bida ug unsa ang leksyon: kung walay sulod, mopili ang agent gikan sa built-in nga lista
@@ -47,6 +48,7 @@ story_lessons: []
 # Boses (libre, Microsoft Edge): fil-PH-AngeloNeural (lalaki) o fil-PH-BlessicaNeural (babaye)
 voice: "fil-PH-AngeloNeural"
 voice_rate: "+0%"       # kapaspas sa pagsulti: "-10%" mas hinay, "+10%" mas paspas
+render_style: "3d"      # itsura: "3d" (blocky 3D nga character nga naglihok) o "2d" (daan nga cartoon)
 reel_style: "tips"      # klase sa reel: "tips" (money tips nga naay acting), "story" (istorya nga naay Part), "mix" (salitan)
 char_style: "stick"     # itsura sa character: "stick" (barangay style) o "round" (daan nga lingin ang ulo)
 voice_pitch: "-4Hz"     # tingog: "-8Hz" mas lawom/baga, "+0Hz" natural

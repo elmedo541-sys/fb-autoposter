@@ -112,9 +112,9 @@ def test_tips_mode_and_mix():
     tips = PageConfig(page_name="X", topic="y")
     unfinished = [{"format": "reel", "series": "S", "part": 1, "parts": 3, "style": "story"}]
     p = series.plan_next(unfinished, tips)
-    assert p["style"] == "tips" and p["parts"] == 1 and p["lesson"] in series.TIP_TOPICS
+    assert p["style"] == "tips" and p["parts"] == 1 and p["lesson"] in series.TIP_TOPICS + series.TALK_TOPICS + series.DISKARTE_TOPICS
     text = "\n".join(writer.reel_instructions(tips, p))
-    assert "MONEY TIPS" in text and "compare" in text and "SCENARIO" in text and p["character"] in text
+    assert "MONEY" in text and p["character"] in text
     mix = PageConfig(page_name="X", topic="y", reel_style="mix")
     assert series.plan_next([{"format": "reel", "series": "T", "part": 1, "parts": 1, "style": "tips"}], mix)["style"] == "story"
     assert series.plan_next([{"format": "reel", "series": "S", "part": 3, "parts": 3, "style": "story"}], mix)["style"] == "tips"
@@ -135,3 +135,20 @@ def test_tips_post_gets_tip_badges_and_actions():
     assert [c["id"] for c in p["beats"][1]["characters"]] == ["jun", "jun"]
     assert all(b.get("rule_label") == "TIP" for b in p["beats"] if b["shot"] == "rule")
     assert p["style"] == "tips" and not p["beats"][0]["sign"].startswith("PART")
+
+
+def test_tips_kinds_rotate_tips_talk_diskarte():
+    import random
+    from autoposter import series, writer
+    from autoposter.config import PageConfig
+    c = PageConfig(page_name="X", topic="y")
+    hist, kinds = [], []
+    rnd = random.Random(3)
+    for _ in range(9):
+        p = series.plan_next(hist, c, rnd)
+        kinds.append(p["kind"])
+        text = "\n".join(writer.reel_instructions(c, p))
+        assert {"tips": "MONEY TIPS", "talk": "MONEY TALK", "diskarte": "MONEY DISKARTE"}[p["kind"]] in text
+        hist.append({"format": "reel", "style": "tips", "kind": p["kind"], "lesson": p["lesson"], "series": "t"})
+    assert set(kinds) == {"tips", "talk", "diskarte"}
+    assert all(a != b for a, b in zip(kinds, kinds[1:]))
