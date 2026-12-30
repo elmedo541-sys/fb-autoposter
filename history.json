@@ -791,5 +791,48 @@
     "arc": {},
     "style": "tips",
     "kind": "inspire"
+  },
+  {
+    "date": "2026-12-30",
+    "format": "reel",
+    "title": "Magkano Ba Dapat ang Padala?",
+    "post_id": "2103291447055274",
+    "series": "MAGKANO ANG PADALA?",
+    "part": 1,
+    "parts": 1,
+    "character": "may utang sa sari-sari store at hiya nang dumaan sa tindahan",
+    "lesson": "magkano dapat ang padala ng anak sa magulang?",
+    "summary": "Naloloka si Dante kung magkano ang dapat ipadala sa magulang dahil may utang pa siya sa sari-sari store. Pinag-usapan nila ni Aling Nena kung paano balansehin ang tulong sa pamilya at ang sariling bulsa.",
+    "cast": [
+      {
+        "id": "dante",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hat": "cap",
+        "outfit": "polo",
+        "extras": [
+          "glasses"
+        ],
+        "shirt": "#2B4C7E"
+      },
+      {
+        "id": "nena",
+        "gender": "female",
+        "age": "old",
+        "skin": "light",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "apron",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#B83B5E"
+      }
+    ],
+    "arc": {},
+    "style": "tips",
+    "kind": "talk"
   }
 ]
