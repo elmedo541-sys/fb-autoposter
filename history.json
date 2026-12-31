@@ -834,5 +834,59 @@
     "arc": {},
     "style": "tips",
     "kind": "talk"
+  },
+  {
+    "date": "2026-12-31",
+    "format": "reel",
+    "title": "ANG ANI NG PAGBABAGO",
+    "post_id": "3583265618508841",
+    "series": "ANG ANI NG PAGBABAGO",
+    "part": 1,
+    "parts": 1,
+    "character": "magsasaka na nasalanta ng bagyo ang ani",
+    "lesson": "tiyaga at disiplina kaysa swerte",
+    "summary": "Nasalanta man ng bagyo ang bukirin ng pamilya ni Mang Karyo, hindi siya sumuko sa hirap. Sa pamamagitan ng pagtatanim ng gulay at pagtitinda sa bayan, unti-unti silang bumangon nang walang inaasahang milagro.",
+    "cast": [
+      {
+        "id": "karyo",
+        "gender": "male",
+        "age": "adult",
+        "skin": "dark",
+        "hair": "curly",
+        "hat": "salakot",
+        "outfit": "shirt",
+        "extras": [
+          "mustache"
+        ],
+        "shirt": "#556B2F"
+      },
+      {
+        "id": "lena",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "apron",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#CD5C5C"
+      },
+      {
+        "id": "boy",
+        "gender": "male",
+        "age": "child",
+        "skin": "dark",
+        "hair": "curly",
+        "hat": "none",
+        "outfit": "shirt",
+        "extras": [],
+        "shirt": "#4682B4"
+      }
+    ],
+    "arc": {},
+    "style": "tips",
+    "kind": "inspire"
   }
 ]
