@@ -888,5 +888,61 @@
     "arc": {},
     "style": "tips",
     "kind": "inspire"
+  },
+  {
+    "date": "2027-01-01",
+    "format": "reel",
+    "title": "Dapat Bang Magpautang sa Kamag-anak?",
+    "post_id": "1719252246416757",
+    "series": "MONEY TALK NG BARKADA",
+    "part": 1,
+    "parts": 1,
+    "character": "inalok ng kaibigan ng 'investment' na doble ang kita sa isang buwan",
+    "lesson": "dapat bang magpautang sa kamag-anak?",
+    "summary": "Nagtalo sina Nilo at Tess kung dapat bang magpautang sa kamag-anak kahit gipit din, lalo na nang alukin sila ng madaling kita ng kakilala. Sa huli, natutunan nila ang tamang gabay sa paghawak ng pera at pagtanggi nang maayos.",
+    "cast": [
+      {
+        "id": "nilo",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hat": "cap",
+        "outfit": "polo",
+        "extras": [
+          "glasses"
+        ],
+        "shirt": "#2B4C7E"
+      },
+      {
+        "id": "tess",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "shirt",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#D96B43"
+      },
+      {
+        "id": "mang_kanor",
+        "gender": "male",
+        "age": "old",
+        "skin": "dark",
+        "hair": "gray",
+        "hat": "salakot",
+        "outfit": "vest",
+        "extras": [
+          "mustache"
+        ],
+        "shirt": "#4A704C"
+      }
+    ],
+    "arc": {},
+    "style": "tips",
+    "kind": "talk"
   }
 ]
