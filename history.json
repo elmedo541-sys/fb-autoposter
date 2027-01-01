@@ -944,5 +944,59 @@
     "arc": {},
     "style": "tips",
     "kind": "talk"
+  },
+  {
+    "date": "2027-01-01",
+    "format": "reel",
+    "title": "Ang Sira Kong Bangka",
+    "post_id": "1480572933744243",
+    "series": "ANG MANGINGISDA SA DULO NG DAGAT",
+    "part": 1,
+    "parts": 1,
+    "character": "mangingisda na sira ang bangka",
+    "lesson": "paglaban sa hiya at sa sinasabi ng iba",
+    "summary": "Si Mang Tony, 52 taong gulang mula sa lalawigan ng Quezon, ay mangingisdang napilitang mag-ayos ng sirang bangka matapos siyang pagtawanan ng mga kapitbahay dahil sa dalawang taon na niyang sunod-sunod na lugi. Sa pamamagitan ng pagtitiis at unti-unting pagtatabi ng barya mula sa huli, napatunayan niyang hindi sukatan ng tagumpay ang lumang kagamitan kundi ang sipag.",
+    "cast": [
+      {
+        "id": "tony",
+        "gender": "male",
+        "age": "old",
+        "skin": "dark",
+        "hair": "gray",
+        "hat": "salakot",
+        "outfit": "polo",
+        "extras": [
+          "mustache"
+        ],
+        "shirt": "#2E4053"
+      },
+      {
+        "id": "marta",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "apron",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#C0392B"
+      },
+      {
+        "id": "nestor",
+        "gender": "male",
+        "age": "adult",
+        "skin": "dark",
+        "hair": "short",
+        "hat": "cap",
+        "outfit": "shirt",
+        "extras": [],
+        "shirt": "#27AE60"
+      }
+    ],
+    "arc": {},
+    "style": "tips",
+    "kind": "inspire"
   }
 ]
