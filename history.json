@@ -998,5 +998,48 @@
     "arc": {},
     "style": "tips",
     "kind": "inspire"
+  },
+  {
+    "date": "2027-01-02",
+    "format": "reel",
+    "title": "Diskarte sa Pamasahe at Kuryente nina Mang Juan",
+    "post_id": "1496381812047849",
+    "series": "DISKARTE NI MANG JUAN",
+    "part": 1,
+    "parts": 1,
+    "character": "bagong kasal na mag-asawa na nag-aaway dahil sa pera",
+    "lesson": "diskarte sa pagtitipid sa pamasahe at kuryente",
+    "summary": "Nagsimula ang away ng mag-asawang Juan at Maria dahil sa mataas na bayarin sa kuryente at pamasahe. Sa pamamagitan ng paglalakad nang malapit at pag-off ng appliances, nakatipid sila ng ₱2,000 kada buwan.",
+    "cast": [
+      {
+        "id": "juan",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hat": "none",
+        "outfit": "shirt",
+        "extras": [
+          "glasses"
+        ],
+        "shirt": "#3C9A64"
+      },
+      {
+        "id": "maria",
+        "gender": "female",
+        "age": "adult",
+        "skin": "light",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "apron",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#E58FB0"
+      }
+    ],
+    "arc": {},
+    "style": "tips",
+    "kind": "diskarte"
   }
 ]
