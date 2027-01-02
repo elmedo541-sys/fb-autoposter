@@ -3,13 +3,27 @@
     "date": "2026-12-16",
     "format": "reel",
     "title": "Emergency Fund Reality Check",
-    "post_id": "1749327579955012"
+    "post_id": "1749327579955012",
+    "stats": {
+      "views": 73,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-16T14:36:56+0000"
+    }
   },
   {
     "date": "2026-12-17",
     "format": "reel",
     "title": "Mario, OFW na Sampung Taong Walang Naipon",
-    "post_id": "31753293347592324"
+    "post_id": "31753293347592324",
+    "stats": {
+      "views": 1433,
+      "likes": 14,
+      "comments": 2,
+      "shares": 1,
+      "posted": "2026-12-16T16:12:06+0000"
+    }
   },
   {
     "date": "2026-12-17",
@@ -21,31 +35,66 @@
     "date": "2026-12-17",
     "format": "reel",
     "title": "Liza, OFW sa Dubai na Natutong Mag-ipon",
-    "post_id": "1485998936297728"
+    "post_id": "1485998936297728",
+    "stats": {
+      "views": 2353,
+      "likes": 37,
+      "comments": 0,
+      "shares": 4,
+      "posted": "2026-12-17T09:28:28+0000"
+    }
   },
   {
     "date": "2026-12-18",
     "format": "reel",
     "title": "Carding, OFW na Sampung Taong Walang Naipon",
-    "post_id": "30482559894669097"
+    "post_id": "30482559894669097",
+    "stats": {
+      "views": 1872,
+      "likes": 24,
+      "comments": 0,
+      "shares": 3,
+      "posted": "2026-12-18T06:28:01+0000"
+    }
   },
   {
     "date": "2026-12-19",
     "format": "reel",
     "title": "Lando, OFW na Natutong Mag-ipon",
-    "post_id": "1490148279446302"
+    "post_id": "1490148279446302",
+    "stats": {
+      "views": 2135,
+      "likes": 30,
+      "comments": 0,
+      "shares": 4,
+      "posted": "2026-12-19T06:04:39+0000"
+    }
   },
   {
     "date": "2026-12-20",
     "format": "reel",
     "title": "Dante, OFW na Natutong Mag-ipon",
-    "post_id": "2598239747347167"
+    "post_id": "2598239747347167",
+    "stats": {
+      "views": 1679,
+      "likes": 15,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-20T05:48:30+0000"
+    }
   },
   {
     "date": "2026-12-20",
     "format": "reel",
     "title": "Ramon, OFW na Natutong Mag-ipon",
-    "post_id": "1513542664055165"
+    "post_id": "1513542664055165",
+    "stats": {
+      "views": 925,
+      "likes": 9,
+      "comments": 0,
+      "shares": 1,
+      "posted": "2026-12-20T15:30:55+0000"
+    }
   },
   {
     "date": "2026-12-21",
@@ -77,7 +126,14 @@
         "hat": "none",
         "shirt": "#D9534F"
       }
-    ]
+    ],
+    "stats": {
+      "views": 1747,
+      "likes": 20,
+      "comments": 0,
+      "shares": 1,
+      "posted": "2026-12-21T01:40:54+0000"
+    }
   },
   {
     "date": "2026-12-21",
@@ -109,7 +165,14 @@
         "hat": "none",
         "shirt": "#D9534F"
       }
-    ]
+    ],
+    "stats": {
+      "views": 511,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-21T06:39:37+0000"
+    }
   },
   {
     "date": "2026-12-22",
@@ -141,7 +204,14 @@
         "hat": "none",
         "shirt": "#D9534F"
       }
-    ]
+    ],
+    "stats": {
+      "views": 1416,
+      "likes": 13,
+      "comments": 1,
+      "shares": 0,
+      "posted": "2026-12-22T01:08:43+0000"
+    }
   },
   {
     "date": "2026-12-22",
@@ -173,7 +243,14 @@
         "hat": "none",
         "shirt": "#3C9A64"
       }
-    ]
+    ],
+    "stats": {
+      "views": 1921,
+      "likes": 14,
+      "comments": 1,
+      "shares": 0,
+      "posted": "2026-12-22T07:12:00+0000"
+    }
   },
   {
     "date": "2026-12-23",
@@ -205,7 +282,14 @@
         "hat": "none",
         "shirt": "#3C9A64"
       }
-    ]
+    ],
+    "stats": {
+      "views": 240,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-22T17:20:57+0000"
+    }
   },
   {
     "date": "2026-12-23",
@@ -237,7 +321,14 @@
         "hat": "none",
         "shirt": "#3C9A64"
       }
-    ]
+    ],
+    "stats": {
+      "views": 248,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-23T06:47:48+0000"
+    }
   },
   {
     "date": "2026-12-24",
@@ -269,7 +360,14 @@
         "hat": "none",
         "shirt": "#D97706"
       }
-    ]
+    ],
+    "stats": {
+      "views": 319,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-23T16:58:16+0000"
+    }
   },
   {
     "date": "2026-12-24",
@@ -301,7 +399,14 @@
         "hat": "none",
         "shirt": "#D97706"
       }
-    ]
+    ],
+    "stats": {
+      "views": 777,
+      "likes": 5,
+      "comments": 1,
+      "shares": 0,
+      "posted": "2026-12-24T06:55:49+0000"
+    }
   },
   {
     "date": "2026-12-25",
@@ -333,7 +438,14 @@
         "hat": "none",
         "shirt": "#D97706"
       }
-    ]
+    ],
+    "stats": {
+      "views": 339,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-24T16:57:38+0000"
+    }
   },
   {
     "date": "2026-12-25",
@@ -374,7 +486,14 @@
         "hat": "none",
         "shirt": "#C53030"
       }
-    ]
+    ],
+    "stats": {
+      "views": 460,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-25T07:15:43+0000"
+    }
   },
   {
     "date": "2026-12-26",
@@ -415,7 +534,14 @@
         "hat": "none",
         "shirt": "#C53030"
       }
-    ]
+    ],
+    "stats": {
+      "views": 424,
+      "likes": 3,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-25T16:57:56+0000"
+    }
   },
   {
     "date": "2026-12-26",
@@ -456,7 +582,14 @@
         "hat": "none",
         "shirt": "#C53030"
       }
-    ]
+    ],
+    "stats": {
+      "views": 265,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-26T06:53:41+0000"
+    }
   },
   {
     "date": "2026-12-26",
@@ -488,7 +621,14 @@
         "hat": "none",
         "shirt": "#27AE60"
       }
-    ]
+    ],
+    "stats": {
+      "views": 757,
+      "likes": 2,
+      "comments": 0,
+      "shares": 1,
+      "posted": "2026-12-26T15:59:32+0000"
+    }
   },
   {
     "date": "2026-12-27",
@@ -520,7 +660,14 @@
         "hat": "none",
         "shirt": "#27AE60"
       }
-    ]
+    ],
+    "stats": {
+      "views": 650,
+      "likes": 5,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-27T06:45:39+0000"
+    }
   },
   {
     "date": "2026-12-28",
@@ -552,7 +699,14 @@
         "hat": "none",
         "shirt": "#27AE60"
       }
-    ]
+    ],
+    "stats": {
+      "views": 265,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-27T16:45:57+0000"
+    }
   },
   {
     "date": "2026-12-28",
@@ -584,7 +738,14 @@
         "hat": "none",
         "shirt": "#D97706"
       }
-    ]
+    ],
+    "stats": {
+      "views": 254,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-28T07:36:58+0000"
+    }
   },
   {
     "date": "2026-12-29",
@@ -639,7 +800,14 @@
       }
     ],
     "arc": {},
-    "style": "tips"
+    "style": "tips",
+    "stats": {
+      "views": 548,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-28T16:12:33+0000"
+    }
   },
   {
     "date": "2026-12-29",
@@ -694,7 +862,14 @@
       }
     ],
     "arc": {},
-    "style": "tips"
+    "style": "tips",
+    "stats": {
+      "views": 620,
+      "likes": 2,
+      "comments": 0,
+      "shares": 2,
+      "posted": "2026-12-28T20:28:48+0000"
+    }
   },
   {
     "date": "2026-12-29",
@@ -749,7 +924,14 @@
       }
     ],
     "arc": {},
-    "style": "tips"
+    "style": "tips",
+    "stats": {
+      "views": 327,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-29T07:49:39+0000"
+    }
   },
   {
     "date": "2026-12-30",
@@ -790,7 +972,14 @@
     ],
     "arc": {},
     "style": "tips",
-    "kind": "inspire"
+    "kind": "inspire",
+    "stats": {
+      "views": 320,
+      "likes": 4,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-29T17:43:50+0000"
+    }
   },
   {
     "date": "2026-12-30",
@@ -833,7 +1022,14 @@
     ],
     "arc": {},
     "style": "tips",
-    "kind": "talk"
+    "kind": "talk",
+    "stats": {
+      "views": 290,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-30T07:32:27+0000"
+    }
   },
   {
     "date": "2026-12-31",
@@ -849,7 +1045,14 @@
     "cast": [],
     "arc": {},
     "style": "tips",
-    "kind": "inspire"
+    "kind": "inspire",
+    "stats": {
+      "views": 228,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-30T17:28:23+0000"
+    }
   },
   {
     "date": "2026-12-31",
@@ -903,7 +1106,14 @@
     ],
     "arc": {},
     "style": "tips",
-    "kind": "inspire"
+    "kind": "inspire",
+    "stats": {
+      "views": 255,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-31T07:36:53+0000"
+    }
   },
   {
     "date": "2027-01-01",
@@ -959,7 +1169,14 @@
     ],
     "arc": {},
     "style": "tips",
-    "kind": "talk"
+    "kind": "talk",
+    "stats": {
+      "views": 230,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2026-12-31T17:40:35+0000"
+    }
   },
   {
     "date": "2027-01-01",
@@ -1013,7 +1230,14 @@
     ],
     "arc": {},
     "style": "tips",
-    "kind": "inspire"
+    "kind": "inspire",
+    "stats": {
+      "views": 256,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2027-01-01T07:51:26+0000"
+    }
   },
   {
     "date": "2027-01-02",
@@ -1056,7 +1280,14 @@
     ],
     "arc": {},
     "style": "tips",
-    "kind": "diskarte"
+    "kind": "diskarte",
+    "stats": {
+      "views": 260,
+      "likes": 2,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2027-01-01T17:52:46+0000"
+    }
   },
   {
     "date": "2027-01-02",
@@ -1110,6 +1341,13 @@
     ],
     "arc": {},
     "style": "tips",
-    "kind": "inspire"
+    "kind": "inspire",
+    "stats": {
+      "views": 204,
+      "likes": 1,
+      "comments": 0,
+      "shares": 0,
+      "posted": "2027-01-02T07:26:16+0000"
+    }
   }
 ]
