@@ -22,6 +22,11 @@ on:
         required: false
         type: boolean
         default: false
+      stats_only:
+        description: "Only read how the reels are doing; posts nothing"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # lets the job save history.json so ideas are not repeated
@@ -63,6 +68,7 @@ jobs:
           if [ -n "${{ inputs.format }}" ]; then ARGS="$ARGS --format ${{ inputs.format }}"; fi
           if [ -n "${{ inputs.kind }}" ]; then ARGS="$ARGS --kind ${{ inputs.kind }}"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ inputs.stats_only }}" = "true" ]; then ARGS="--stats"; fi
           python -m autoposter $ARGS
 
       - name: Keep a copy of what was made (7 days)

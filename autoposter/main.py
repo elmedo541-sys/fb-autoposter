@@ -9,7 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import series, stock, tiktok
+from . import insights, series, stock, tiktok
 from .config import FORMATS, REEL_KINDS, ROOT, ConfigError, load_page_config, load_secrets
 from .facebook import FacebookError, FacebookPage
 from .render import render_feed_image
@@ -130,12 +130,18 @@ def cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--kind", choices=REEL_KINDS, help="force a kind of reel instead of the rotation")
     ap.add_argument("--dry-run", action="store_true", help="make the post but do not publish it")
     ap.add_argument("--check", action="store_true", help="only check that the Facebook token works")
+    ap.add_argument("--stats", action="store_true", help="only read how the reels are doing")
     args = ap.parse_args(argv)
     try:
         if args.check:
             s = load_secrets(require_facebook=True)
             info = FacebookPage(s.fb_page_id, s.fb_page_token, s.graph_version).whoami()
             print(f"OK: token can post to '{info['name']}' ({info['id']})")
+            return 0
+        if args.stats:
+            s = load_secrets(require_facebook=True)
+            ids = [h["post_id"] for h in load_history() if h.get("format") == "reel" and h.get("post_id")]
+            insights.probe(FacebookPage(s.fb_page_id, s.fb_page_token, s.graph_version), ids[-3:] + ["30737198055881720"])
             return 0
         run(args.format, args.dry_run, kind=args.kind)
         return 0
