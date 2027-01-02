@@ -1041,5 +1041,59 @@
     "arc": {},
     "style": "tips",
     "kind": "diskarte"
+  },
+  {
+    "date": "2027-01-02",
+    "format": "reel",
+    "title": "ANG GUARD NA NANGARAP",
+    "post_id": "2231015411133131",
+    "series": "ANG GUARD NA NANGARAP",
+    "part": 1,
+    "parts": 1,
+    "character": "security guard na nagre-review para sa board exam",
+    "lesson": "bumangon pagkatapos malugi",
+    "summary": "Isang security guard ang muling bumangon pagkatapos malugi ang kanyang maliit na tindahan at nagtagumpay sa board exam. Ipinapakita nito na sa sipag at tiyaga, walang pangarap na malayo.",
+    "cast": [
+      {
+        "id": "juan",
+        "gender": "male",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "curly",
+        "hat": "cap",
+        "outfit": "uniform",
+        "extras": [
+          "lanyard"
+        ],
+        "shirt": "#2A4B7C"
+      },
+      {
+        "id": "minda",
+        "gender": "female",
+        "age": "adult",
+        "skin": "medium",
+        "hair": "bun",
+        "hat": "none",
+        "outfit": "dress",
+        "extras": [
+          "earrings"
+        ],
+        "shirt": "#D9534F"
+      },
+      {
+        "id": "boy",
+        "gender": "male",
+        "age": "child",
+        "skin": "medium",
+        "hair": "bowl",
+        "hat": "none",
+        "outfit": "shirt",
+        "extras": [],
+        "shirt": "#4CA64C"
+      }
+    ],
+    "arc": {},
+    "style": "tips",
+    "kind": "inspire"
   }
 ]
