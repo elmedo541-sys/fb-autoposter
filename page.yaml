@@ -32,6 +32,10 @@ call_to_action: "I-follow ang page para sa bagong kwento araw-araw"
 max_hashtags: 5
 always_hashtags: ["#fypシ", "#fypシ\u309aviralシ", "#reelsviralシ", "#fbreels"]   # kanunay iapil sa matag post
 
+# Oras sa pag-post (oras sa Pilipinas, 24-hour, naay "quotes"). Andamon daan ang mga reel, ug si Facebook ang mo-post sa saktong oras.
+post_times: ["09:00", "12:00", "18:00", "21:00"]
+learn: true             # makakat-on gikan sa views, likes, comments ug shares: mas daghanon ang topic nga kusog
+
 # Rotation kada adlaw: image -> reel -> text -> image ...
 # (Daily rotation. Use only: image, reel, text)
 formats: [reel]

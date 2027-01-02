@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from . import insights
 from .config import REEL_KINDS, PageConfig
 
 CHARACTERS = [
@@ -109,6 +110,10 @@ def plan_next(history: list[dict], cfg: PageConfig, rnd: random.Random | None = 
             "cast": last.get("cast", []), "arc": last.get("arc") or {},
             "story_so_far": [f"Part {h.get('part')}: {h.get('summary', h.get('title', ''))}" for h in series_entries],
         }
+    def pick(options: list[str], used: set, key: str) -> str:
+        opts = [o for o in options if o not in used] or list(options)
+        return rnd.choices(opts, insights.weights(history, key, opts) if getattr(cfg, "learn", True) else None)[0]
+
     recent = [h for h in history if h.get("format") == "reel"][-12:]
     style = "tips" if kind else getattr(cfg, "reel_style", "story")
     if style == "mix":
@@ -121,19 +126,19 @@ def plan_next(history: list[dict], cfg: PageConfig, rnd: random.Random | None = 
         if main and main != last_kind:  # a kind listed for half of the slots comes every second reel
             kind = main
         else:
-            kind = rnd.choice([k for k in kinds if k != last_kind] or kinds)
+            kind = pick(kinds, {last_kind}, "kind")
         pool = {"inspire": INSPIRE_THEMES, "tips": TIP_TOPICS, "talk": TALK_TOPICS, "diskarte": DISKARTE_TOPICS}[kind]
-        topic = rnd.choice([t for t in pool if t not in used] or pool)
+        topic = pick(pool, used, "lesson")
         scenes = INSPIRE_PEOPLE if kind == "inspire" else SCENARIOS
         used_sc = {h.get("character") for h in recent}
-        scenario = rnd.choice([x for x in scenes if x not in used_sc] or scenes)
+        scenario = pick(scenes, used_sc, "character")
         return {"style": "tips", "kind": kind, "series": "", "part": 1, "parts": 1, "character": scenario, "lesson": topic,
                 "cast": [], "story_so_far": [], "arc": {}}
     used_chars = {h.get("character") for h in recent}
     used_lessons = {h.get("lesson") for h in recent}
     chars = cfg.story_characters or CHARACTERS
     lessons = cfg.story_lessons or LESSONS
-    char = rnd.choice([c for c in chars if c not in used_chars] or chars)
-    lesson = rnd.choice([l for l in lessons if l not in used_lessons] or lessons)
+    char = pick(chars, used_chars, "character")
+    lesson = pick(lessons, used_lessons, "lesson")
     return {"style": "story", "series": "", "part": 1, "parts": parts, "character": char, "lesson": lesson, "cast": [],
             "story_so_far": [], "arc": {}}
