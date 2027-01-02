@@ -400,6 +400,12 @@ def build_prompt(cfg: PageConfig, fmt: str, recent_titles: list[str], today: str
     story = pick_story(cfg, recent_titles)
     if story:
         lines.append(f"Today's subject: {story}. Put this exact name in the title.")
+    best, worst = (plan or {}).get("best", []), (plan or {}).get("worst", [])
+    if best:
+        lines.append("Viewers of this Page responded BEST to these earlier reels: " + "; ".join(best) + ". Learn from "
+                     "what makes those titles and situations appealing; do not copy them.")
+    if worst:
+        lines.append("These earlier reels did worst, so avoid that kind of title and angle: " + "; ".join(worst) + ".")
     if recent_titles:
         lines.append("Do NOT repeat these recent ideas: " + "; ".join(recent_titles[-40:]))
     return "\n".join(lines)

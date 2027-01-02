@@ -9,7 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import insights, series, stock, tiktok
+from . import insights, schedule, series, stock, tiktok
 from .config import FORMATS, REEL_KINDS, ROOT, ConfigError, load_page_config, load_secrets
 from .facebook import FacebookError, FacebookPage
 from .render import render_feed_image
@@ -19,7 +19,7 @@ from .writer import WriterError, full_caption, write_outline, write_post
 
 HISTORY = ROOT / "history.json"
 OUTPUT = ROOT / "output"
-PH_TZ = dt.timezone(dt.timedelta(hours=8))
+PH_TZ = schedule.PH_TZ
 
 
 def load_history(path: Path | None = None) -> list[dict]:
@@ -42,13 +42,15 @@ def choose_format(formats: list[str], today: dt.date) -> str:
 
 
 def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = None, log=print,
-        kind: str | None = None) -> dict:
+        kind: str | None = None, when: dt.datetime | None = None) -> dict:
+    """Makes one post. when = the slot it is for: Facebook publishes it then."""
     cfg = load_page_config()
     secrets = load_secrets(require_facebook=not dry_run)
     today = today or dt.datetime.now(PH_TZ).date()
     fmt = fmt or choose_format(cfg.formats, today)
     history = load_history()
-    log(f"Page: {cfg.page_name} | date {today} | format: {fmt}{' | DRY RUN' if dry_run else ''}")
+    log(f"Page: {cfg.page_name} | date {today} | format: {fmt}{' | DRY RUN' if dry_run else ''}"
+        + (f" | for {when:%b %d %I:%M %p} PH time" if when else ""))
 
     page = None
     if not dry_run:
@@ -59,6 +61,8 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
     if plan:
         log(f"{'Kind ' + plan['kind'] if plan.get('style') == 'tips' else 'Story'}: {plan['series'] or 'NEW'} part {plan['part']}/{plan['parts']}"
             + (f" | {plan['character']} | {plan['lesson']}" if not plan['series'] else ""))
+    if plan and cfg.learn:
+        plan["best"], plan["worst"] = insights.best_and_worst(history)
     if plan and plan.get("style") != "tips" and not plan.get("arc"):
         plan["arc"] = write_outline(cfg, plan, secrets.gemini_api_key, secrets.gemini_model, log=log)
     post = write_post(cfg, fmt, secrets.gemini_api_key, secrets.gemini_model,
@@ -96,15 +100,20 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
         return result
 
     assert page is not None
+    if when:
+        result["publish_at"] = when.isoformat()
+    # too close to the slot (the writing took long): publish now, it is on time anyway
+    later = when if when and when - dt.datetime.now(PH_TZ) >= schedule.FB_MIN else None
+    kw = {"when": later} if later else {}
     errors: list[Exception] = []
     try:
         if fmt == "text":
-            result["post_id"] = page.post_text(caption)
+            result["post_id"] = page.post_text(caption, **kw)
         elif fmt == "image":
-            result["post_id"] = page.post_photo(media, caption)
+            result["post_id"] = page.post_photo(media, caption, **kw)
         else:
-            result["post_id"] = page.post_reel(media, caption)
-        log(f"Posted on Facebook! id {result['post_id']}")
+            result["post_id"] = page.post_reel(media, caption, **kw)
+        log(f"{f'Scheduled on Facebook for {later:%b %d %I:%M %p} PH time' if later else 'Posted on Facebook'}! id {result['post_id']}")
     except FacebookError as e:
         errors.append(e)
         log(f"ERROR: {e}")
@@ -124,12 +133,39 @@ def run(fmt: str | None = None, dry_run: bool = False, today: dt.date | None = N
     return result
 
 
+def refresh_stats(cfg, secrets, log=print) -> None:
+    history = load_history()
+    page = FacebookPage(secrets.fb_page_id, secrets.fb_page_token, secrets.graph_version)
+    if history and insights.update_stats(page, history, log):
+        save_history(history)
+    insights.report(history, log=log)
+
+
+def fill_queue(kind: str | None = None, log=print, clock=lambda: dt.datetime.now(PH_TZ)) -> int:
+    """Makes reels for the next empty posting times. Returns how many were made."""
+    cfg = load_page_config()
+    secrets = load_secrets(require_facebook=True)
+    if cfg.learn:
+        refresh_stats(cfg, secrets, log)
+    started, made = clock(), 0
+    while made < schedule.MAX_PER_RUN and clock() - started < dt.timedelta(minutes=30):
+        free = schedule.free_slots(cfg.post_times, load_history(), clock())
+        if not free:
+            break
+        run(choose_format(cfg.formats, free[0].date()), today=free[0].date(), log=log, kind=kind, when=free[0])
+        made += 1
+    log(f"{made} new post(s) made. Next empty time: "
+        f"{next(iter(schedule.free_slots(cfg.post_times, load_history(), clock())), 'none, all ready')}")
+    return made
+
+
 def cli(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="autoposter", description="Post to a Facebook Page automatically.")
     ap.add_argument("--format", choices=FORMATS, help="force a format instead of the daily rotation")
     ap.add_argument("--kind", choices=REEL_KINDS, help="force a kind of reel instead of the rotation")
     ap.add_argument("--dry-run", action="store_true", help="make the post but do not publish it")
     ap.add_argument("--check", action="store_true", help="only check that the Facebook token works")
+    ap.add_argument("--now", action="store_true", help="post right away instead of at the next empty post_times")
     ap.add_argument("--stats", action="store_true", help="only read how the reels are doing")
     args = ap.parse_args(argv)
     try:
@@ -139,9 +175,10 @@ def cli(argv: list[str] | None = None) -> int:
             print(f"OK: token can post to '{info['name']}' ({info['id']})")
             return 0
         if args.stats:
-            s = load_secrets(require_facebook=True)
-            ids = [h["post_id"] for h in load_history() if h.get("format") == "reel" and h.get("post_id")]
-            insights.probe(FacebookPage(s.fb_page_id, s.fb_page_token, s.graph_version), ids[-3:] + ["30737198055881720"])
+            refresh_stats(load_page_config(), load_secrets(require_facebook=True))
+            return 0
+        if load_page_config().post_times and not (args.dry_run or args.now or args.format):
+            fill_queue(args.kind)
             return 0
         run(args.format, args.dry_run, kind=args.kind)
         return 0

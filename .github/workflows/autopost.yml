@@ -2,9 +2,9 @@ name: Auto post to Facebook Page
 
 on:
   schedule:
-    # Times are UTC. 01:00 UTC = 9:00 AM Philippine time. Add more lines for more posts per day,
-    # e.g. "0 11 * * *" = 7:00 PM PH time.
-    - cron: "0 1,4,10,13 * * *"   # 9 AM, 12 NN, 6 PM, 9 PM Philippine time
+    # This is NOT the posting time. Posting times are post_times in page.yaml; each run only makes reels ahead
+    # and Facebook publishes them on time. GitHub often starts late or skips runs, so it tries every 3 hours.
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       format:
@@ -19,6 +19,11 @@ on:
         options: ["", "inspire", "tips", "talk", "diskarte"]
       dry_run:
         description: "Dry run: make the post but do not publish it"
+        required: false
+        type: boolean
+        default: false
+      post_now:
+        description: "Post right away instead of at the next empty posting time"
         required: false
         type: boolean
         default: false
@@ -38,9 +43,11 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}   # the newest history.json, also when this run had to wait
 
       - uses: actions/setup-python@v7
         with:
@@ -68,6 +75,7 @@ jobs:
           if [ -n "${{ inputs.format }}" ]; then ARGS="$ARGS --format ${{ inputs.format }}"; fi
           if [ -n "${{ inputs.kind }}" ]; then ARGS="$ARGS --kind ${{ inputs.kind }}"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ inputs.post_now }}" = "true" ]; then ARGS="$ARGS --now"; fi
           if [ "${{ inputs.stats_only }}" = "true" ]; then ARGS="--stats"; fi
           python -m autoposter $ARGS
 
@@ -87,7 +95,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add history.json
           git diff --cached --quiet && exit 0
-          git commit -m "Posted $(date -u +%F)"
+          git commit -m "Update history $(date -u +%F)"
           # someone (you) may have changed the repo while the post was being made: catch up, then push
           for i in 1 2 3 4 5; do
             git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0

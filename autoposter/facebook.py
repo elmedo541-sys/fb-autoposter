@@ -1,6 +1,7 @@
 """Publishes to a Facebook Page through the Graph API (free)."""
 from __future__ import annotations
 
+import datetime as dt
 import time
 from pathlib import Path
 
@@ -47,20 +48,26 @@ class FacebookPage:
             )
         return data
 
-    def post_text(self, message: str) -> str:
+    @staticmethod
+    def _later(when: dt.datetime | None) -> dict:
+        return {"published": "false", "scheduled_publish_time": int(when.timestamp())} if when else {}
+
+    def post_text(self, message: str, when: dt.datetime | None = None) -> str:
         r = self.http.post(f"{self.base}/{self.page_id}/feed",
-                           data={"message": message, "access_token": self.token}, timeout=60)
+                           data={"message": message, "access_token": self.token, **self._later(when)}, timeout=60)
         return _check(r, "Text post")["id"]
 
-    def post_photo(self, image: Path, caption: str) -> str:
+    def post_photo(self, image: Path, caption: str, when: dt.datetime | None = None) -> str:
         with open(image, "rb") as f:
             r = self.http.post(f"{self.base}/{self.page_id}/photos",
-                               data={"message": caption, "access_token": self.token},
+                               data={"message": caption, "access_token": self.token, **self._later(when)},
                                files={"source": (image.name, f, "image/jpeg")}, timeout=180)
         data = _check(r, "Photo post")
         return data.get("post_id") or data["id"]
 
-    def post_reel(self, video: Path, description: str, poll_seconds: int = 300, sleep=time.sleep) -> str:
+    def post_reel(self, video: Path, description: str, poll_seconds: int = 300, sleep=time.sleep,
+                  when: dt.datetime | None = None, log=print) -> str:
+        """when = let Facebook publish it at that time (at least 10 minutes ahead); None = publish now."""
         url = f"{self.base}/{self.page_id}/video_reels"
         start = _check(self.http.post(url, data={"upload_phase": "start", "access_token": self.token},
                                       timeout=60), "Reel start")
@@ -74,16 +81,27 @@ class FacebookPage:
         up = _check(r, "Reel upload")
         if up.get("success") is False:
             raise FacebookError(f"Reel upload failed: {up}")
+        state = ({"video_state": "SCHEDULED", "scheduled_publish_time": int(when.timestamp())} if when
+                 else {"video_state": "PUBLISHED"})
         _check(self.http.post(url, data={
-            "upload_phase": "finish", "video_id": video_id, "video_state": "PUBLISHED",
-            "description": description, "access_token": self.token}, timeout=120), "Reel publish")
+            "upload_phase": "finish", "video_id": video_id, **state,
+            "description": description, "access_token": self.token}, timeout=120),
+            "Reel schedule" if when else "Reel publish")
         # Facebook processes the video after "finish"; wait so a processing error is reported, not hidden.
         waited = 0
         while waited <= poll_seconds:
-            status = _check(self.http.get(f"{self.base}/{video_id}", params={
-                "fields": "status", "access_token": self.token}, timeout=30), "Reel status").get("status", {})
+            try:
+                status = _check(self.http.get(f"{self.base}/{video_id}", params={
+                    "fields": "status", "access_token": self.token}, timeout=30), "Reel status").get("status", {})
+            except (FacebookError, requests.RequestException) as e:
+                # Facebook already accepted the reel; a status hiccup must not make it look unposted
+                log(f"Status not readable yet: {e}")
+                status = {}
             state = status.get("video_status")
-            if state in ("ready", "published") or status.get("publishing_phase", {}).get("status") == "complete":
+            if state in ("ready", "published") or status.get("publishing_phase", {}).get("status") == "complete" \
+                    or (when and status.get("processing_phase", {}).get("status") == "complete"):
+                if when:
+                    log(f"Facebook says: {status.get('publishing_phase')}")
                 return video_id
             if state == "error" or status.get("processing_phase", {}).get("status") == "error":
                 raise FacebookError(f"Facebook could not process the reel: {status}")

@@ -80,9 +80,9 @@ Sa imong repo: **Settings → Secrets and variables → Actions → New reposito
 1. Sa repo: **Actions** tab → kung mangutana, i-click **I understand my workflows, enable them**.
 2. Sa wala: **Auto post to Facebook Page** → **Run workflow**.
 3. **Sulay una (walay i-post):** i-check ang **Dry run**, pilia format `reel` → **Run workflow**. Human sa 2–3 minutos, ablihi ang run → sa ubos naay **Artifacts** → i-download para makita ang reel ug caption.
-4. **Tinuod nga post:** Run workflow pag-usab nga wala ang Dry run. Tan-awa imong Page!
+4. **Tinuod nga post:** Run workflow pag-usab nga wala ang Dry run, ug i-check ang **Post right away**. Tan-awa imong Page!
 
-Human ana, **awtomatik na siya kada adlaw sa 9:00 AM** (oras sa Pilipinas).
+Human ana, **awtomatik na siya kada adlaw** sa mga oras nga naa sa `post_times` sa `page.yaml`.
 
 ---
 
@@ -138,11 +138,13 @@ Tanan naa sa **`page.yaml`** (sa GitHub, i-click ang file → lapis nga icon →
 - `story_list` – listahan sa specific nga topic nga sundon sunod-sunod
 - Para sa legend stories, tan-awa ang `page.legends.example.yaml`.
 
-**Oras / pila ka post kada adlaw:** usba ang `cron` sa `.github/workflows/autopost.yml`. UTC ang oras (oras sa PH minus 8):
-- `"0 1 * * *"` = 9:00 AM
-- `"0 4 * * *"` = 12:00 PM
-- `"0 11 * * *"` = 7:00 PM
-Pwede magbutang og daghang `- cron:` lines. Ang GitHub usahay malangan og pipila ka minuto.
+**Oras / pila ka post kada adlaw:** usba ang `post_times` sa `page.yaml`, oras sa Pilipinas, 24-hour ug naay quotes:
+- `["09:00", "12:00", "18:00", "21:00"]` = 9 AM, 12 NN, 6 PM, 9 PM (4 ka post kada adlaw)
+- `["12:00", "20:30"]` = duha ra kada adlaw
+
+Andamon sa agent daan ang mga reel (hangtod 30 ka oras una), ug si Facebook ang mo-post sa saktong oras. Busa bisan malangay ang GitHub, sakto gihapon ang post. Ang `cron` sa `.github/workflows/autopost.yml` mao ra ang oras sa pag-andam, dili na kinahanglan usbon. Kung usbon nimo ang settings, ang mga reel nga naandam na dili na mausab. Makita ug matanggal sila sa Meta Business Suite → **Planner**.
+
+**Makakat-on sa resulta:** `learn: true` sa `page.yaml`. Basahon sa agent ang views, likes, comments ug shares sa matag reel (human sa 2 ka adlaw), ug mas dako ang tsansa sa mga topic nga kusog. Mosulay gihapon siya og bag-o. Para makita ang resulta nga walay i-post: Run workflow → i-check ang `stats_only`.
 
 **Boses sa reels:** `voice` sa `page.yaml`. Libre nga Microsoft Edge voice: `fil-PH-AngeloNeural` (lalaki, default) o `fil-PH-BlessicaNeural` (babaye). `voice_rate` para sa kapaspas.
 

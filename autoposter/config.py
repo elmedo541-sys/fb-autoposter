@@ -33,6 +33,8 @@ class PageConfig:
     max_hashtags: int = 5
     always_hashtags: list = field(default_factory=list)   # added to every post, exactly as written
     formats: list[str] = field(default_factory=lambda: ["image", "reel", "text"])
+    post_times: list = field(default_factory=list)   # Philippine time, e.g. ["09:00"]; empty = post when the run starts
+    learn: bool = True             # give topics that got more views a bigger chance
     reel_beats: int = 26
     voice: str = "fil-PH-AngeloNeural"   # free Microsoft Edge voice (male); fil-PH-BlessicaNeural = female
     voice_rate: str = "+0%"
@@ -80,6 +82,8 @@ def load_page_config(path: Path | None = None) -> PageConfig:
     bad = [f for f in cfg.formats if f not in FORMATS]
     if bad or not cfg.formats:
         raise ConfigError(f"page.yaml: formats must be a list using only {FORMATS}")
+    if any(not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(t)) for t in cfg.post_times):
+        raise ConfigError('page.yaml: post_times must look like ["09:00", "18:00"] (24-hour time, with quotes)')
     if not 1 <= cfg.series_parts <= 5:
         raise ConfigError("page.yaml: series_parts must be 1-5")
     if cfg.tiktok not in ("off", "inbox", "direct"):
